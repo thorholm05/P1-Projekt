@@ -1,6 +1,6 @@
 # P1 - Vagtplanlægning
 
-Dette projekt er udviklet som en del af P1 på Softwareuddannelsen ved Aalborg Universitet (AAU).
+Projektet er udviklet som en del af P1 på Softwareuddannelsen ved Aalborg Universitet (AAU).
 
 ## Om projektet
 
