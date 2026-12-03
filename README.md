@@ -13,6 +13,26 @@ Projektet omhandler udviklingen af et vagtplanlægningssystem, der genererer vag
 - Håndtering af ønsker og begrænsninger
 - Optimering af retfærdighed i vagtfordelingen
 
+## Filstruktur
+
+Filerne er opdelt efter deres planlagte ansvarsområder.
+
+| Fil | Formål |
+| --- | --- |
+| `src/main.c` | Programmets start og overordnede forløb. |
+| `src/employee.c` | Håndtering af medarbejdere og arbejdsroller. |
+| `src/schedule.c` | Håndtering af vagter og vagtplaner. |
+| `src/constraints.c` | Kontrol af krav og begrænsninger. |
+| `src/fairness.c` | Beregning af afvigelser, prioritering og fairness. |
+| `src/greedy.c` | Generering af den indledende vagtplan. |
+| `src/local_search.c` | Optimering af den genererede vagtplan. |
+| `src/file_handler.c` | Indlæsning og lagring af data og vagtplaner. |
+| `src/menu.c` | Brugergrænseflade og brugerinput. |
+| `include/types.h` | Fælles structs og datatyper. |
+| Øvrige `.h`-filer i `include/` | Funktionsdeklarationer for de tilsvarende moduler. |
+| `CMakeLists.txt` | Konfiguration af kompilering og projektstruktur. |
+| `README.md` | Beskrivelse af projektet og dets struktur. |
+
 ## Teknologier
 
 - C
