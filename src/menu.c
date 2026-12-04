@@ -39,7 +39,7 @@ void vagtplanMenu(void) {
     int valg;
 
     do {
-        printf("\nVagtplan\n");
+        printf("\n======Vagtplan======\n");
         printf("1. Se gammel vagtplan\n");
         printf("2. Se aktuel vagtplan\n");
         printf("3. Offentliggør vagtplan\n");
@@ -76,7 +76,7 @@ void medarbejderMenu(void) {
     int valg;
 
     do {
-        printf("\nMedarbejder\n");
+        printf("\n======Medarbejder=======\n");
         printf("1. Opret medarbejder\n");
         printf("2. Rediger medarbejder\n");
         printf("3. Information om medarbejdere\n");
