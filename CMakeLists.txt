@@ -13,6 +13,7 @@ add_executable(P1_Projekt
     src/local_search.c
     src/file_handler.c
     src/menu.c
+        include/types.h
 )
 
 target_include_directories(P1_Projekt PRIVATE include)
