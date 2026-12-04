@@ -1,9 +1,8 @@
 #include <stdio.h>
 
-void vagtplanMenu(void);
-void medarbejderMenu(void);
+#include "menu.h"
 
-int main(void) {
+void hovedMenu(void) {
     int valg;
 
     do {
@@ -34,7 +33,6 @@ int main(void) {
 
     } while (valg != 0);
 
-    return 0;
 }
 
 void vagtplanMenu(void) {
