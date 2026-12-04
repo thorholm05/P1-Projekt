@@ -6,7 +6,7 @@ void hovedMenu(void) {
     int valg;
 
     do {
-        printf("\nMenu\n");
+        printf("\n=======Menu=======\n");
         printf("1. Vagtplan\n");
         printf("2. Medarbejder\n");
         printf("0. Afslut program\n");
