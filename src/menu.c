@@ -1,6 +1,8 @@
 #include <stdio.h>
 
 #include "menu.h"
+#include "employee.h"
+#include "types.h"
 
 void hovedMenu(void) {
     int valg;
@@ -86,12 +88,15 @@ void medarbejderMenu(void) {
 
         switch (valg) {
             case 1:
+                opret_medarbejder();
                 break;
 
             case 2:
+                rediger_medarbejder();
                 break;
 
             case 3:
+                information_om_medarbejdere();
                 break;
 
             case 0:
