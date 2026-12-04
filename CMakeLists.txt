@@ -1,9 +1,9 @@
-cmake_minimum_required(VERSION 4.3)
-project(untitled C)
+cmake_minimum_required(VERSION 3.20)
+project(P1_Projekt C)
 
 set(CMAKE_C_STANDARD 17)
 
-add_executable(untitled
+add_executable(P1_Projekt
     src/main.c
     src/employee.c
     src/schedule.c
@@ -15,4 +15,4 @@ add_executable(untitled
     src/menu.c
 )
 
-target_include_directories(untitled PRIVATE include)
+target_include_directories(P1_Projekt PRIVATE include)
