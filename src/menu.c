@@ -88,7 +88,7 @@ void medarbejderMenu(void) {
 
         switch (valg) {
             case 1:
-                opret_medarbejder();
+                indtast_info();
                 break;
 
             case 2:
