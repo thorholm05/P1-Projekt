@@ -16,3 +16,7 @@ add_executable(P1_Projekt
 )
 
 target_include_directories(P1_Projekt PRIVATE include)
+
+if(MSVC)
+    target_compile_options(P1_Projekt PRIVATE /utf-8)
+endif()
