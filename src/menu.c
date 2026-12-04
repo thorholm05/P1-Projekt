@@ -39,7 +39,7 @@ void vagtplanMenu(void) {
     int valg;
 
     do {
-        printf("\n======Vagtplan======\n");
+        printf("\n======Vagtplan======Hej \n");
         printf("1. Se gammel vagtplan\n");
         printf("2. Se aktuel vagtplan\n");
         printf("3. Offentliggør vagtplan\n");
