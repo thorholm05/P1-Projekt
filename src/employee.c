@@ -1,8 +1,8 @@
 #include <stdio.h>
+#include <string.h>
 #include "employee.h"
 #include "types.h"
 #include "file_handler.h"
-#include <string.h>
 
 void rediger_medarbejder() {
     int rediger_valg;
