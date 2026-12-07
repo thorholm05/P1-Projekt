@@ -39,7 +39,7 @@ void rediger_medarbejder() {
 void information_om_medarbejdere(void) {
     medarbejder_t m;
 
-    FILE *fil = fopen("medarbejder.txt", "r");
+    FILE *fil = fopen("../src/medarbejder.txt", "r");
 
     if (fil == NULL) {
         printf("Filen kunne ikke åbnes.\n");
@@ -74,7 +74,7 @@ void indtast_info(void) {
     int rolle_valg;
     int max_id = 0;
 
-    FILE *fil = fopen("medarbejder.txt", "r");
+    FILE *fil = fopen("../src/medarbejder.txt", "r");
 
     if (fil != NULL) {
 
@@ -156,14 +156,14 @@ void rediger_information() {
     int resultat;
 
 
-    FILE *fil = fopen("medarbejder.txt", "r");
+    FILE *fil = fopen("../src/medarbejder.txt", "r");
 
     if (fil == NULL) {
         printf("Filen kunne ikke åbnes.\n");
         return;
     }
 
-    FILE *temp = fopen("midlertidig.txt", "w");
+    FILE *temp = fopen("../src/midlertidig.txt", "w");
 
     if (temp == NULL) {
         printf("Den midlertidige fil kunne ikke åbnes.\n");
@@ -176,7 +176,7 @@ void rediger_information() {
     if (scanf("%d", &id) != 1) {
         fclose(fil);
         fclose(temp);
-        remove("midlertidig.txt");
+        remove("../src/midlertidig.txt");
         return;
     }
 
@@ -204,7 +204,7 @@ void rediger_information() {
 
                 fclose(fil);
                 fclose(temp);
-                remove("midlertidig.txt");
+                remove("../src/midlertidig.txt");
 
                 printf("Ugyldig indtastning.\n");
                 return;
@@ -234,15 +234,15 @@ void rediger_information() {
     }
 
     if (fejl) {
-        remove("midlertidig.txt");
+        remove("../src/midlertidig.txt");
         printf("Fejl ved filhåndtering.\n");
         return;
     }
 
     if (fundet == 1) {
 
-        if (remove("medarbejder.txt") == 0 &&
-            rename("midlertidig.txt", "medarbejder.txt") == 0) {
+        if (remove("../src/medarbejder.txt") == 0 &&
+            rename("../src/midlertidig.txt", "../src/medarbejder.txt") == 0) {
 
             printf("\nMedarbejderen er opdateret.\n");
             } else {
@@ -250,7 +250,7 @@ void rediger_information() {
             }
 
     } else {
-        remove("midlertidig.txt");
+        remove("../src/midlertidig.txt");
         printf("Medarbejderen blev ikke fundet.\n");
     }
 }
@@ -267,14 +267,14 @@ void slet_medarbejder() {
         return;
     }
 
-    FILE *fil = fopen("medarbejder.txt", "r");
+    FILE *fil = fopen("../src/medarbejder.txt", "r");
 
     if (fil == NULL) {
         printf("Filen kunne ikke åbnes.\n");
         return;
     }
 
-    FILE *temp = fopen("midlertidig.txt", "w");
+    FILE *temp = fopen("../src/midlertidig.txt", "w");
 
     if (temp == NULL) {
         printf("Den midlertidige fil kunne ikke åbnes.\n");
@@ -312,14 +312,14 @@ void slet_medarbejder() {
     }
 
     if (fejl) {
-        remove("midlertidig.txt");
+        remove("../src/midlertidig.txt");
         printf("Fejl ved filhåndtering.\n");
         return;
     }
 
     if (fundet == 1) {
-        if (remove("medarbejder.txt") == 0 &&
-            rename("midlertidig.txt", "medarbejder.txt") == 0) {
+        if (remove("../src/medarbejder.txt") == 0 &&
+            rename("../src/midlertidig.txt", "../src/medarbejder.txt") == 0) {
 
             printf("\nMedarbejderen er slettet.\n");
             } else {
@@ -327,7 +327,7 @@ void slet_medarbejder() {
             }
 
     } else {
-        remove("midlertidig.txt");
+        remove("../src/midlertidig.txt");
         printf("Medarbejderen blev ikke fundet.\n");
     }
 }
