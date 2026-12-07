@@ -240,11 +240,12 @@ void rediger_information() {
     }
 
     if (fundet == 1) {
-        if (rename("midlertidig.txt", "medarbejder.txt") == 0) {
-            printf("\n Medarbejderen er opdateret.\n");
-        } else {
-            printf("Filen kunne ikke erstattes.\n");
-        }
+
+        remove("medarbejder.txt");
+
+        rename("midlertidig.txt", "medarbejder.txt");
+        printf("\nMedarbejderen er opdateret.\n");
+
     } else {
         remove("midlertidig.txt");
         printf("Medarbejderen blev ikke fundet.\n");

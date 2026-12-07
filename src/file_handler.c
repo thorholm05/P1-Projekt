@@ -11,7 +11,7 @@ void opret_medarbejder(medarbejder_t ny) {
     FILE *medarbejder_file = fopen("medarbejder.txt", "a");
 
     if (medarbejder_file == NULL) {
-        printf("Filen kunne ikke aabnes.\n");
+        printf("Filen kunne ikke åbnes.\n");
         exit(EXIT_FAILURE);
     }
 
