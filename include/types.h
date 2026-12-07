@@ -2,7 +2,6 @@
 #define TYPES_H
 #include <time.h>
 
-
 typedef struct {
     int id;
     char navn[50];
