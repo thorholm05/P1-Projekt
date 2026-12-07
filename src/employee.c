@@ -332,6 +332,3 @@ void slet_medarbejder() {
     }
 }
 
-void vaelg_information() {
-
-}
