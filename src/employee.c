@@ -241,10 +241,13 @@ void rediger_information() {
 
     if (fundet == 1) {
 
-        remove("medarbejder.txt");
+        if (remove("medarbejder.txt") == 0 &&
+            rename("midlertidig.txt", "medarbejder.txt") == 0) {
 
-        rename("midlertidig.txt", "medarbejder.txt");
-        printf("\nMedarbejderen er opdateret.\n");
+            printf("\nMedarbejderen er opdateret.\n");
+            } else {
+                printf("Filen kunne ikke erstattes.\n");
+            }
 
     } else {
         remove("midlertidig.txt");
@@ -253,7 +256,80 @@ void rediger_information() {
 }
 
 void slet_medarbejder() {
+    medarbejder_t m;
+    int id;
+    int fundet = 0;
+    int resultat;
 
+    printf("Indtast ID på den, der skal slettes: ");
+
+    if (scanf("%d", &id) != 1) {
+        return;
+    }
+
+    FILE *fil = fopen("medarbejder.txt", "r");
+
+    if (fil == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        return;
+    }
+
+    FILE *temp = fopen("midlertidig.txt", "w");
+
+    if (temp == NULL) {
+        printf("Den midlertidige fil kunne ikke åbnes.\n");
+        fclose(fil);
+        return;
+    }
+
+    while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d",
+                  &m.id,
+                  m.navn,
+                  &m.alder,
+                  m.rolle,
+                  &m.oenskedeTimer,
+                  &m.tildelteTimer)) == 6) {
+
+        if (m.id == id) {
+            fundet = 1;
+        } else {
+            fprintf(temp, "%d %s %d %s %d %d\n",
+                    m.id,
+                    m.navn,
+                    m.alder,
+                    m.rolle,
+                    m.oenskedeTimer,
+                    m.tildelteTimer);
+        }
+                  }
+
+    int fejl = resultat != EOF || ferror(fil) || ferror(temp);
+
+    fclose(fil);
+
+    if (fclose(temp) != 0) {
+        fejl = 1;
+    }
+
+    if (fejl) {
+        remove("midlertidig.txt");
+        printf("Fejl ved filhåndtering.\n");
+        return;
+    }
+
+    if (fundet == 1) {
+        if (remove("medarbejder.txt") == 0 &&
+            rename("midlertidig.txt", "medarbejder.txt") == 0) {
+
+            printf("\nMedarbejderen er slettet.\n");
+            } else {
+                printf("Filen kunne ikke erstattes.\n");
+            }
+
+    } else {
+        remove("midlertidig.txt");
+        printf("Medarbejderen blev ikke fundet.\n");
+    }
 }
 
 void vaelg_information() {
