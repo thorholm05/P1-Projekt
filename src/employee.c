@@ -26,7 +26,7 @@ void information_om_medarbejdere(void) {
     FILE *fil = fopen("medarbejder.txt", "r");
 
     if (fil == NULL) {
-        printf("Filen kunne ikke aabnes.\n");
+        printf("Filen kunne ikke åbnes.\n");
         return;
     }
 
