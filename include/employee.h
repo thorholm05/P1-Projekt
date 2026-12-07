@@ -1,6 +1,5 @@
 #ifndef EMPLOYEE_H
 #define EMPLOYEE_H
-#include "types.h"
 void indtast_info(void);
 
 void rediger_medarbejder();
