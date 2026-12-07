@@ -26,4 +26,22 @@ void opret_medarbejder(medarbejder_t ny) {
     fclose(medarbejder_file);
 }
 
+void opret_vagter (vagt_t ny) {
+    FILE *vagter_file = fopen("../src/vagter.txt", "a");
+
+    if (vagter_file == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    fprintf(vagter_file, "%d %d %d %s %d \n",
+            ny.id,
+            ny.start.tm_hour,
+            ny.slut.tm_hour,
+            ny.rolle,
+            ny.medarbejder_id);
+
+    fclose(vagter_file);
+}
+
 

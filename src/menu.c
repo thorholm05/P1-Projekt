@@ -46,6 +46,8 @@ void vagtplanMenu(void) {
         printf("2. Se aktuel vagtplan\n");
         printf("3. Offentliggør vagtplan\n");
         printf("4. Autogenerer vagtplan\n");
+        printf("5. Opret vagt\n");
+        printf("6. Slet vagt\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
         scanf("%d", &valg);
@@ -61,6 +63,12 @@ void vagtplanMenu(void) {
                 break;
 
             case 4:
+                break;
+
+            case 5:
+                break;
+
+            case 6:
                 break;
 
             case 0:
