@@ -70,7 +70,7 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     //antal holder styr på, hvor mange medarbejdere der er indlæst,
     //og hvilken plads i arrayet den næste medarbejder skal gemmes på.
 
-    // Indlæser én medarbejder ad gangen fra filen
+    // Indlæser én medarbejder ad gangen fra filen, gør plads til 50 medarbejdere
     while (antal < 50 &&
            fscanf(medarbejder_file, "%d %49s %d %29s %d %d",
                   &m.id, m.navn, &m.alder, m.rolle,
