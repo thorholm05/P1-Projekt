@@ -4,5 +4,6 @@
 #include "types.h"
 
 void opret_medarbejder(medarbejder_t ny);
+void opret_vagter(vagt_t ny);
 
 #endif

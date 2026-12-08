@@ -3,6 +3,7 @@
 #include "menu.h"
 #include "employee.h"
 #include "types.h"
+#include "schedule.h"
 
 void hovedMenu(void) {
     int valg;
@@ -66,6 +67,7 @@ void vagtplanMenu(void) {
                 break;
 
             case 5:
+                opret_vagt();
                 break;
 
             case 6:
