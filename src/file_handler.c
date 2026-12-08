@@ -71,7 +71,7 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     //og hvilken plads i arrayet den næste medarbejder skal gemmes på.
 
     // Indlæser én medarbejder ad gangen fra filen
-    while (antal < 100 &&
+    while (antal < 50 &&
            fscanf(medarbejder_file, "%d %49s %d %29s %d %d",
                   &m.id, m.navn, &m.alder, m.rolle,
                   &m.oenskedeTimer, &m.tildelteTimer) == 6) {
@@ -85,6 +85,6 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
 
     fclose(medarbejder_file);
 
-    // Returnerer antallet af indlæste medarbejdere
+    // Returnerer indlæste medarbejdere
     return antal;
 }
