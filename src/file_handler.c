@@ -79,7 +79,7 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
         // Gemmer medarbejderen i arrayet
         medarbejdere[antal] = m;
 
-        // Går videre til næste plads i arrayet
+        // Går videre til næste plads
         antal++;
                   }
 
