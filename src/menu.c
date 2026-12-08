@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include "menu.h"
 #include "employee.h"
@@ -34,7 +35,6 @@ void hovedMenu(void) {
         }
 
     } while (valg != 0);
-
 }
 
 void vagtplanMenu(void) {
@@ -44,32 +44,67 @@ void vagtplanMenu(void) {
         printf("\n======Vagtplan======\n");
         printf("1. Se gammel vagtplan\n");
         printf("2. Se aktuel vagtplan\n");
-        printf("3. Offentliggør vagtplan\n");
-        printf("4. Autogenerer vagtplan\n");
-        printf("5. Opret vagt\n");
-        printf("6. Slet vagt\n");
+        printf("3. Opret automatisk vagtplan\n");
+        printf("4. Rediger vagter\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
         scanf("%d", &valg);
 
         switch (valg) {
             case 1:
+                // Vis gammel vagtplan
                 break;
 
             case 2:
+                // Vis aktuel vagtplan
                 break;
 
             case 3:
+                // Algoritme til automatisk vagtplan
                 break;
 
-            case 4:
-                break;
+            case 4: {
+                int valg_rediger_vagt;
 
-            case 5:
-                break;
+                do {
+                    printf("\n======Rediger vagter======\n");
+                    printf("1. Opret vagt\n");
+                    printf("2. Slet vagt\n");
+                    printf("3. Tildel vagt\n");
+                    printf("4. Fratag vagt\n");
+                    printf("0. Tilbage til vagtplan\n");
+                    printf("Indtast valg: ");
+                    scanf("%d", &valg_rediger_vagt);
 
-            case 6:
+                    switch (valg_rediger_vagt) {
+                        case 1:
+                            opret_vagt();
+                            break;
+
+                        case 2:
+                            slet_vagt();
+                            break;
+
+                        case 3:
+                            tildel_vagt();
+                            break;
+
+                        case 4:
+                            fratag_vagt();
+                            break;
+
+                        case 0:
+                            break;
+
+                        default:
+                            printf("Ugyldigt valg\n");
+                            break;
+                    }
+
+                } while (valg_rediger_vagt != 0);
+
                 break;
+            }
 
             case 0:
                 break;
@@ -117,14 +152,15 @@ void medarbejderMenu(void) {
 
     } while (valg != 0);
 }
-void rediger_medarbejder() {
+
+void rediger_medarbejder(void) {
     int rediger_valg;
 
     printf("\n======= Rediger medarbejder =======\n");
     printf("1. Rediger information\n");
     printf("2. Slet medarbejder\n");
     printf("0. Tilbage\n");
-    printf("Indtast valg: \n ");
+    printf("Indtast valg: ");
 
     if (scanf("%d", &rediger_valg) != 1) {
         return;
@@ -143,7 +179,7 @@ void rediger_medarbejder() {
             break;
 
         default:
-            printf("\n Ugyldigt valg.\n");
+            printf("Ugyldigt valg\n");
             break;
     }
 }
