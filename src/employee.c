@@ -4,38 +4,6 @@
 #include "types.h"
 #include "file_handler.h"
 
-
-void rediger_medarbejder() {
-    int rediger_valg;
-
-    printf("\n======= Rediger medarbejder =======\n");
-    printf("1. Rediger information\n");
-    printf("2. Slet medarbejder\n");
-    printf("0. Tilbage\n");
-    printf("Indtast valg: \n ");
-
-    if (scanf("%d", &rediger_valg) != 1) {
-        return;
-    }
-
-    switch (rediger_valg) {
-        case 1:
-            rediger_information();
-            break;
-
-        case 2:
-            slet_medarbejder();
-            break;
-
-        case 0:
-            break;
-
-        default:
-            printf("\n Ugyldigt valg.\n");
-            break;
-    }
-}
-
 void information_om_medarbejdere(void) {
     medarbejder_t m;
 
