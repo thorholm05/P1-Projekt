@@ -53,4 +53,35 @@ void opret_vagter(vagt_t ny) {
     fclose(vagter_file);
 }
 
+// Indlæser medarbejdere fra tekstfilen i et array,
+// så Greedy og Local Search kan arbejde med medarbejdernes
+// oplysninger uden at skulle åbne filen hver gang.
+int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
+    FILE *medarbejder_file = fopen("../src/medarbejder.txt", "r");
 
+    if (medarbejder_file == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        return -1;
+    }
+
+    medarbejder_t m;
+    int antal = 0;
+
+    // Indlæser én medarbejder ad gangen fra filen
+    while (antal < 100 &&
+           fscanf(medarbejder_file, "%d %49s %d %29s %d %d",
+                  &m.id, m.navn, &m.alder, m.rolle,
+                  &m.oenskedeTimer, &m.tildelteTimer) == 6) {
+
+        // Gemmer medarbejderen i arrayet
+        medarbejdere[antal] = m;
+
+        // Går videre til næste plads i arrayet
+        antal++;
+                  }
+
+    fclose(medarbejder_file);
+
+    // Returnerer antallet af indlæste medarbejdere
+    return antal;
+}

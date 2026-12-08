@@ -5,5 +5,6 @@
 
 void opret_medarbejder(medarbejder_t ny);
 void opret_vagter(vagt_t ny);
+int indlaes_medarbejdere(medarbejder_t medarbejdere[]);
 
 #endif
