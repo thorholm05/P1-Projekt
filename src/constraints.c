@@ -37,6 +37,8 @@ int hviletid(vagt_t v1, vagt_t v2) {
     time_t slut2 = mktime(&v2.slut);
 
     // difftime beregner forskellen mellem to tidspunkter i sekunder.
+    // difftime(start2, slut1) beregner tiden fra vagt 1 slutter, til vagt 2 starter
+    // difftime(start1, slut2) gør det omvendte, hvis vagt 2 kommer først
     // Vi trækker den ene vagts sluttidspunkt fra den anden vagts starttidspunkt.
     // 11 * 3600 omregner 11 timer til sekunder.
     // Vi bruger ||, da vi ikke ved, hvilken vagt der kommer først.
@@ -48,4 +50,33 @@ int hviletid(vagt_t v1, vagt_t v2) {
         }
 
     return 0;
+}
+
+// Tjekker om en medarbejder må få tildelt en vagt, ved at samle alle constraints
+int kan_tildeles(medarbejder_t m, vagt_t v,
+                 vagt_t vagter[], int antal_vagter) {
+
+    // Tjekker om medarbejderens rolle passer
+    if (korrekt_rolle(m, v) == 0) {
+        return 0;
+    }
+
+    // Gennemgår alle eksisterende vagter
+    for (int i = 0; i < antal_vagter; i++) {
+
+        // Tjekker medarbejderens allerede tildelte vagter
+        if (vagter[i].medarbejder_id == m.id &&
+            vagter[i].id != v.id) {
+
+            if (overlapper(vagter[i], v) == 1) {
+                return 0;
+            }
+
+            if (hviletid(vagter[i], v) == 0) {
+                return 0;
+            }
+            }
+    }
+
+    return 1;
 }
