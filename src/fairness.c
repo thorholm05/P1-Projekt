@@ -8,7 +8,7 @@ double relativ_afvigelse(medarbejder_t m) {
         return -1;
     }
 
-    int afvigelse = abs(m.oenskedeTimer - m.tildelteTimer);
+    int afvigelse = (m.oenskedeTimer - m.tildelteTimer);
 
     return (double)afvigelse * afvigelse
            / m.oenskedeTimer * 100;
