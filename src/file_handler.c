@@ -65,7 +65,10 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     }
 
     medarbejder_t m;
+    //m er en midlertidig struct, der bruges til at indlæse én medarbejder ad gangen.
     int antal = 0;
+    //antal holder styr på, hvor mange medarbejdere der er indlæst,
+    //og hvilken plads i arrayet den næste medarbejder skal gemmes på.
 
     // Indlæser én medarbejder ad gangen fra filen
     while (antal < 100 &&
