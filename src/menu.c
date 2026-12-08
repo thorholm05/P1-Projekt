@@ -66,7 +66,6 @@ void vagtplanMenu(void) {
                 break;
 
             case 5:
-                opret_vagt();
                 break;
 
             case 6:
