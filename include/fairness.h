@@ -4,5 +4,6 @@
 #include "types.h"
 
 double relativ_afvigelse(medarbejder_t m);
+double minimax(medarbejder_t medarbejdere[], int antal_medarbejdere);
 
 #endif
