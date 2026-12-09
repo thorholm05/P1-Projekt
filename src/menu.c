@@ -6,7 +6,7 @@
 #include "schedule.h"
 
 void hovedMenu(void) {
-    int valg;
+    int valg = -1;
 
     do {
         printf("\n=======Menu=======\n");
@@ -14,7 +14,21 @@ void hovedMenu(void) {
         printf("2. Medarbejder\n");
         printf("0. Afslut program\n");
         printf("Indtast valg: ");
-        scanf("%d", &valg);
+        if (scanf("%d", &valg) != 1) {
+            int tegn;
+
+            // Fjerner ugyldige tegn fra inputbufferen
+            while ((tegn = getchar()) != '\n' && tegn != EOF) {
+            }
+
+            if (tegn == EOF) {
+                return;
+            }
+
+            valg = -1;
+            printf("Ugyldig indtastning.\n");
+            continue;
+        }
 
         switch (valg) {
             case 1:
@@ -38,7 +52,7 @@ void hovedMenu(void) {
 }
 
 void vagtplanMenu(void) {
-    int valg;
+    int valg = -1;
 
     do {
         printf("\n======Vagtplan======\n");
@@ -48,7 +62,21 @@ void vagtplanMenu(void) {
         printf("4. Rediger vagter\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
-        scanf("%d", &valg);
+        if (scanf("%d", &valg) != 1) {
+            int tegn;
+
+            // Fjerner ugyldige tegn fra inputbufferen
+            while ((tegn = getchar()) != '\n' && tegn != EOF) {
+            }
+
+            if (tegn == EOF) {
+                return;
+            }
+
+            valg = -1;
+            printf("Ugyldig indtastning.\n");
+            continue;
+        }
 
         switch (valg) {
             case 1:
@@ -64,7 +92,7 @@ void vagtplanMenu(void) {
                 break;
 
             case 4: {
-                int valg_rediger_vagt;
+                int valg_rediger_vagt = -1;
 
                 do {
                     printf("\n======Rediger vagter======\n");
@@ -74,7 +102,21 @@ void vagtplanMenu(void) {
                     printf("4. Fratag vagt\n");
                     printf("0. Tilbage til vagtplan\n");
                     printf("Indtast valg: ");
-                    scanf("%d", &valg_rediger_vagt);
+                    if (scanf("%d", &valg_rediger_vagt) != 1) {
+                        int tegn;
+
+                        // Fjerner ugyldige tegn fra inputbufferen
+                        while ((tegn = getchar()) != '\n' && tegn != EOF) {
+                        }
+
+                        if (tegn == EOF) {
+                            return;
+                        }
+
+                        valg_rediger_vagt = -1;
+                        printf("Ugyldig indtastning.\n");
+                        continue;
+                    }
 
                     switch (valg_rediger_vagt) {
                         case 1:
@@ -118,7 +160,7 @@ void vagtplanMenu(void) {
 }
 
 void medarbejderMenu(void) {
-    int valg;
+    int valg = -1;
 
     do {
         printf("\n======Medarbejder=======\n");
@@ -127,7 +169,21 @@ void medarbejderMenu(void) {
         printf("3. Information om medarbejdere\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
-        scanf("%d", &valg);
+        if (scanf("%d", &valg) != 1) {
+            int tegn;
+
+            // Fjerner ugyldige tegn fra inputbufferen
+            while ((tegn = getchar()) != '\n' && tegn != EOF) {
+            }
+
+            if (tegn == EOF) {
+                return;
+            }
+
+            valg = -1;
+            printf("Ugyldig indtastning.\n");
+            continue;
+        }
 
         switch (valg) {
             case 1:
@@ -163,6 +219,12 @@ void rediger_medarbejder(void) {
     printf("Indtast valg: ");
 
     if (scanf("%d", &rediger_valg) != 1) {
+        int tegn;
+
+        while ((tegn = getchar()) != '\n' && tegn != EOF) {
+        }
+
+        printf("Ugyldig indtastning.\n");
         return;
     }
 
