@@ -350,7 +350,98 @@ void slet_vagt(void) {
         printf("Vagten blev ikke fundet.\n");
     }
 }
+static int vis_mulige_medarbejdere(int vagt_id) {
+    vagt_t v = {0};
+    medarbejder_t m;
 
+    int fundet = 0;
+    int antal = 0;
+
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil == NULL) {
+        printf("Vagtfilen kunne ikke åbnes.\n");
+        return 0;
+    }
+
+    // Finder den valgte vagt
+    while (fscanf(fil,
+                  "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                  &v.id,
+                  &v.start.tm_mday,
+                  &v.start.tm_mon,
+                  &v.start.tm_year,
+                  &v.start.tm_hour,
+                  &v.start.tm_min,
+                  &v.slut.tm_mday,
+                  &v.slut.tm_mon,
+                  &v.slut.tm_year,
+                  &v.slut.tm_hour,
+                  &v.slut.tm_min,
+                  v.rolle,
+                  &v.medarbejder_id) == 13) {
+
+        if (v.id == vagt_id) {
+            fundet = 1;
+            break;
+        }
+    }
+
+    fclose(fil);
+
+    if (fundet == 0) {
+        printf("Vagten blev ikke fundet.\n");
+        return 0;
+    }
+
+    if (v.medarbejder_id != 0) {
+        printf("Vagten er allerede tildelt.\n");
+        return 0;
+    }
+
+    FILE *medarbejderfil =
+        fopen("../src/medarbejder.txt", "r");
+
+    if (medarbejderfil == NULL) {
+        printf("Medarbejderfilen kunne ikke åbnes.\n");
+        return 0;
+    }
+
+    printf("\n======= MULIGE MEDARBEJDERE =======\n");
+    printf("Påkrævet rolle: %s\n\n", v.rolle);
+
+    printf("%-5s %-20s %-15s\n",
+           "ID", "Navn", "Rolle");
+
+    while (fscanf(medarbejderfil,
+                  "%d %49s %d %29s %d %d",
+                  &m.id,
+                  m.navn,
+                  &m.alder,
+                  m.rolle,
+                  &m.oenskedeTimer,
+                  &m.tildelteTimer) == 6) {
+
+        // Kontrollerer medarbejderens rolle
+        if (strcmp(v.rolle, m.rolle) == 0) {
+
+            printf("%-5d %-20s %-15s\n",
+                   m.id, m.navn, m.rolle);
+
+            antal++;
+        }
+    }
+
+    fclose(medarbejderfil);
+
+    printf("\nAntal mulige medarbejdere: %d\n", antal);
+
+    if (antal == 0) {
+        printf("Ingen medarbejdere har den rigtige rolle.\n");
+    }
+
+    return antal;
+}
 
 // Tildeler en vagt til en medarbejder
 void tildel_vagt(void) {
@@ -368,7 +459,9 @@ void tildel_vagt(void) {
     if (scanf("%d", &vagt_id) != 1) {
         return;
     }
-
+    if (vis_mulige_medarbejdere(vagt_id) == 0) {
+        return;
+    }
     printf("Indtast medarbejderens ID: ");
 
     if (scanf("%d", &medarbejder_id) != 1 ||
