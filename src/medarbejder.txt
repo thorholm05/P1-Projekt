@@ -5,7 +5,7 @@
 5 Kavi 21 Kok 34 0
 6 Oliver 28 Opvasker 21 0
 7 Morten 34 Kok 41 0
-8 Asgar 21 Tjener 34 0
+8 Asger 21 Tjener 34 0
 9 Magnus 21 Rengøring 34 0
 10 Tom 61 Opvasker 31 0
 11 Lisa 47 Tjener 31 0
