@@ -1,0 +1,16 @@
+1 Nicolaj 21 Kok 37 0
+2 Thor 21 Rengøring 30 0
+3 Martin 22 Tjener 27 0
+4 Crista 21 Kok 41 0
+5 Kabi 21 Kok 34 0
+6 Oliver 28 Opvasker 21 0
+7 Morten 34 Kok 41 0
+8 Asgar 21 Tjener 34 0
+9 Magnus 21 Rengøring 34 0
+10 Tom 61 Opvasker 31 0
+11 Lisa 47 Tjener 31 0
+12 Mille 24 Rengøring 22 0
+13 Tobias 28 Opvasker 31 0
+14 Celine 21 Tjener 31 0
+15 Lærke 22 Rengøring 23 0
+16 Laurits 34 Opvasker 34 0
