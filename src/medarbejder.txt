@@ -1,5 +1,5 @@
 1 Nicolaj 21 Kok 37 0
-2 Thor 21 Rengøring 30 0
+2 Thor 21 Rengøring 10 0
 3 Martin 22 Tjener 27 0
 4 Crista 21 Kok 41 0
 5 Kavi 21 Kok 34 0
