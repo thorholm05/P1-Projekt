@@ -41,28 +41,34 @@ void indtast_info(void) {
     medarbejder_t m;
     int rolle_valg;
     int max_id = 0;
+    int resultat;
 
     FILE *fil = fopen("../src/medarbejder.txt", "r");
 
     if (fil != NULL) {
 
-        while (fscanf(fil, "%d %49s %d %29s %d %d",
-                      &m.id,
-                      m.navn,
-                      &m.alder,
-                      m.rolle,
-                      &m.oenskedeTimer,
-                      &m.tildelteTimer) == 6) {
+        while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d",
+                                  &m.id,
+                                  m.navn,
+                                  &m.alder,
+                                  m.rolle,
+                                  &m.oenskedeTimer,
+                                  &m.tildelteTimer)) == 6) {
 
             if (m.id > max_id) {
                 max_id = m.id;
             }
-                      }
+                                  }
+
+        if (resultat != EOF || ferror(fil)) {
+            printf("Fejl i medarbejderfilen.\n");
+            fclose(fil);
+            return;
+        }
 
         fclose(fil);
     }
 
-    // Tildeler automatisk det næste ID
     ny.id = max_id + 1;
 
     printf("Medarbejderens ID: %d\n", ny.id);
