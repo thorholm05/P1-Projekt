@@ -1,21 +1,633 @@
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "schedule.h"
 #include "types.h"
 #include "file_handler.h"
 
+
+// Udskriver den aktuelle vagtplan
+void information_om_vagter(void) {
+    vagt_t v = {0};
+
+    int antal = 0;
+    int ledige = 0;
+    int tildelte = 0;
+    int resultat;
+
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil == NULL) {
+        printf("Der er ingen tilgængelig vagtplan.\n");
+        return;
+    }
+
+    printf("\n================ AKTUEL VAGTPLAN ================\n\n");
+
+    printf("%-4s %-18s %-18s %-14s %-15s\n",
+           "ID", "Start", "Slut", "Rolle", "Medarbejder");
+
+    printf("--------------------------------------------------------------------------\n");
+
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
+
+        printf("%-4d ", v.id);
+
+        printf("%02d-%02d-%04d %02d:%02d   ",
+               v.start.tm_mday,
+               v.start.tm_mon,
+               v.start.tm_year,
+               v.start.tm_hour,
+               v.start.tm_min);
+
+        printf("%02d-%02d-%04d %02d:%02d   ",
+               v.slut.tm_mday,
+               v.slut.tm_mon,
+               v.slut.tm_year,
+               v.slut.tm_hour,
+               v.slut.tm_min);
+
+        printf("%-14s ", v.rolle);
+
+        if (v.medarbejder_id == 0) {
+            printf("LEDIG\n");
+            ledige++;
+        } else {
+            printf("ID: %d\n", v.medarbejder_id);
+            tildelte++;
+        }
+
+        antal++;
+    }
+
+    if (resultat != EOF || ferror(fil)) {
+        printf("Fejl ved læsning af vagtplanen.\n");
+        fclose(fil);
+        return;
+    }
+
+    fclose(fil);
+
+    printf("--------------------------------------------------------------------------\n");
+
+    printf("Antal vagter:    %d\n", antal);
+    printf("Ledige vagter:   %d\n", ledige);
+    printf("Tildelte vagter: %d\n", tildelte);
+
+    printf("==========================================================================\n");
+}
+
+
+// Opretter en ny vagt
 void opret_vagt(void) {
-    printf("Opret vagt virker\n");
+    vagt_t ny = {0};
+    vagt_t v = {0};
+
+    int rolle_valg;
+    int max_id = 0;
+    int resultat;
+
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil != NULL) {
+
+        while ((resultat = fscanf(fil,
+                    "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                    &v.id,
+                    &v.start.tm_mday,
+                    &v.start.tm_mon,
+                    &v.start.tm_year,
+                    &v.start.tm_hour,
+                    &v.start.tm_min,
+                    &v.slut.tm_mday,
+                    &v.slut.tm_mon,
+                    &v.slut.tm_year,
+                    &v.slut.tm_hour,
+                    &v.slut.tm_min,
+                    v.rolle,
+                    &v.medarbejder_id)) == 13) {
+
+            if (v.id > max_id) {
+                max_id = v.id;
+            }
+        }
+
+        int fejl = resultat != EOF || ferror(fil);
+
+        fclose(fil);
+
+        if (fejl) {
+            printf("Fejl ved læsning af vagter.\n");
+            return;
+        }
+    }
+
+    // Tildeler automatisk et ID
+    ny.id = max_id + 1;
+
+    printf("\n========== OPRET VAGT ==========\n");
+
+    printf("Vagtens ID: %d\n", ny.id);
+
+    printf("Indtast startdato (DD-MM-YYYY): ");
+
+    if (scanf("%d-%d-%d",
+              &ny.start.tm_mday,
+              &ny.start.tm_mon,
+              &ny.start.tm_year) != 3) {
+        return;
+    }
+
+    printf("Indtast starttid (HH:MM): ");
+
+    if (scanf("%d:%d",
+              &ny.start.tm_hour,
+              &ny.start.tm_min) != 2) {
+        return;
+    }
+
+    printf("Indtast slutdato (DD-MM-YYYY): ");
+
+    if (scanf("%d-%d-%d",
+              &ny.slut.tm_mday,
+              &ny.slut.tm_mon,
+              &ny.slut.tm_year) != 3) {
+        return;
+    }
+
+    printf("Indtast sluttid (HH:MM): ");
+
+    if (scanf("%d:%d",
+              &ny.slut.tm_hour,
+              &ny.slut.tm_min) != 2) {
+        return;
+    }
+
+    // Tilpasser datoerne til struct tm
+    ny.start.tm_mon -= 1;
+    ny.start.tm_year -= 1900;
+
+    ny.slut.tm_mon -= 1;
+    ny.slut.tm_year -= 1900;
+
+    ny.start.tm_isdst = -1;
+    ny.slut.tm_isdst = -1;
+
+    time_t starttid = mktime(&ny.start);
+    time_t sluttid = mktime(&ny.slut);
+
+    if (starttid == (time_t)-1 ||
+        sluttid == (time_t)-1 ||
+        sluttid <= starttid) {
+
+        printf("Ugyldigt start- eller sluttidspunkt.\n");
+        return;
+    }
+
+    do {
+        printf("\n======= Vælg rolle =======\n");
+        printf("1. Rengøring\n");
+        printf("2. Kok\n");
+        printf("3. Tjener\n");
+        printf("4. Opvasker\n");
+        printf("Indtast valg: ");
+
+        if (scanf("%d", &rolle_valg) != 1) {
+            return;
+        }
+
+        switch (rolle_valg) {
+            case 1:
+                strcpy(ny.rolle, "Rengøring");
+                break;
+
+            case 2:
+                strcpy(ny.rolle, "Kok");
+                break;
+
+            case 3:
+                strcpy(ny.rolle, "Tjener");
+                break;
+
+            case 4:
+                strcpy(ny.rolle, "Opvasker");
+                break;
+
+            default:
+                printf("Ugyldig rolle. Prøv igen.\n");
+                break;
+        }
+
+    } while (rolle_valg < 1 || rolle_valg > 4);
+
+    // Vagten oprettes uden en medarbejder
+    ny.medarbejder_id = 0;
+
+    // Gemmer vagten i tekstfilen
+    opret_vagter(ny);
+
+    printf("\nVagten er oprettet.\n");
+
+    // Viser den opdaterede vagtplan
+    information_om_vagter();
 }
 
+
+// Sletter en eksisterende vagt
 void slet_vagt(void) {
-    printf("Slet vagt virker\n");
+    vagt_t v = {0};
+
+    int id;
+    int fundet = 0;
+    int resultat;
+
+    printf("Indtast ID på vagten, der skal slettes: ");
+
+    if (scanf("%d", &id) != 1) {
+        return;
+    }
+
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        return;
+    }
+
+    FILE *temp = fopen("../src/midlertidige_vagter.txt", "w");
+
+    if (temp == NULL) {
+        printf("Den midlertidige fil kunne ikke åbnes.\n");
+        fclose(fil);
+        return;
+    }
+
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
+
+        if (v.id == id) {
+            fundet = 1;
+        } else {
+
+            fprintf(temp,
+                    "%d %02d-%02d-%04d %02d:%02d "
+                    "%02d-%02d-%04d %02d:%02d %s %d\n",
+                    v.id,
+                    v.start.tm_mday,
+                    v.start.tm_mon,
+                    v.start.tm_year,
+                    v.start.tm_hour,
+                    v.start.tm_min,
+                    v.slut.tm_mday,
+                    v.slut.tm_mon,
+                    v.slut.tm_year,
+                    v.slut.tm_hour,
+                    v.slut.tm_min,
+                    v.rolle,
+                    v.medarbejder_id);
+        }
+    }
+
+    int fejl = resultat != EOF ||
+               ferror(fil) ||
+               ferror(temp);
+
+    fclose(fil);
+
+    if (fclose(temp) != 0) {
+        fejl = 1;
+    }
+
+    if (fejl) {
+        remove("../src/midlertidige_vagter.txt");
+        printf("Fejl ved filhåndtering.\n");
+        return;
+    }
+
+    if (fundet == 1) {
+
+        if (rename("../src/midlertidige_vagter.txt",
+                   "../src/vagter.txt") == 0) {
+
+            printf("\nVagten er slettet.\n");
+
+            information_om_vagter();
+
+        } else {
+            printf("Filen kunne ikke erstattes.\n");
+        }
+
+    } else {
+        remove("../src/midlertidige_vagter.txt");
+        printf("Vagten blev ikke fundet.\n");
+    }
 }
 
+
+// Tildeler en vagt til en medarbejder
 void tildel_vagt(void) {
-    printf("Tildel vagt virker\n");
+    vagt_t v = {0};
+    medarbejder_t m;
+
+    int vagt_id;
+    int medarbejder_id;
+    int medarbejder_fundet = 0;
+    int fundet = 0;
+    int resultat;
+
+    printf("Indtast vagtens ID: ");
+
+    if (scanf("%d", &vagt_id) != 1) {
+        return;
+    }
+
+    printf("Indtast medarbejderens ID: ");
+
+    if (scanf("%d", &medarbejder_id) != 1 ||
+        medarbejder_id <= 0) {
+        return;
+    }
+
+    FILE *medarbejderfil =
+        fopen("../src/medarbejder.txt", "r");
+
+    if (medarbejderfil == NULL) {
+        printf("Medarbejderfilen kunne ikke åbnes.\n");
+        return;
+    }
+
+    // Undersøger om medarbejderen eksisterer
+    while (fscanf(medarbejderfil,
+                  "%d %49s %d %29s %d %d",
+                  &m.id,
+                  m.navn,
+                  &m.alder,
+                  m.rolle,
+                  &m.oenskedeTimer,
+                  &m.tildelteTimer) == 6) {
+
+        if (m.id == medarbejder_id) {
+            medarbejder_fundet = 1;
+            break;
+        }
+    }
+
+    fclose(medarbejderfil);
+
+    if (medarbejder_fundet == 0) {
+        printf("Medarbejderen blev ikke fundet.\n");
+        return;
+    }
+
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        return;
+    }
+
+    FILE *temp = fopen("../src/midlertidige_vagter.txt", "w");
+
+    if (temp == NULL) {
+        printf("Den midlertidige fil kunne ikke åbnes.\n");
+        fclose(fil);
+        return;
+    }
+
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
+
+        if (v.id == vagt_id) {
+
+            if (v.medarbejder_id != 0) {
+                printf("Vagten er allerede tildelt.\n");
+
+                fclose(fil);
+                fclose(temp);
+                remove("../src/midlertidige_vagter.txt");
+                return;
+            }
+
+            // Kontrollerer medarbejderens rolle
+            if (strcmp(v.rolle, m.rolle) != 0) {
+                printf("Medarbejderen har ikke den rigtige rolle.\n");
+
+                fclose(fil);
+                fclose(temp);
+                remove("../src/midlertidige_vagter.txt");
+                return;
+            }
+
+            fundet = 1;
+
+            v.medarbejder_id = medarbejder_id;
+        }
+
+        fprintf(temp,
+                "%d %02d-%02d-%04d %02d:%02d "
+                "%02d-%02d-%04d %02d:%02d %s %d\n",
+                v.id,
+                v.start.tm_mday,
+                v.start.tm_mon,
+                v.start.tm_year,
+                v.start.tm_hour,
+                v.start.tm_min,
+                v.slut.tm_mday,
+                v.slut.tm_mon,
+                v.slut.tm_year,
+                v.slut.tm_hour,
+                v.slut.tm_min,
+                v.rolle,
+                v.medarbejder_id);
+    }
+
+    int fejl = resultat != EOF ||
+               ferror(fil) ||
+               ferror(temp);
+
+    fclose(fil);
+
+    if (fclose(temp) != 0) {
+        fejl = 1;
+    }
+
+    if (fejl) {
+        remove("../src/midlertidige_vagter.txt");
+        printf("Fejl ved filhåndtering.\n");
+        return;
+    }
+
+    if (fundet == 1) {
+
+        if (rename("../src/midlertidige_vagter.txt",
+                   "../src/vagter.txt") == 0) {
+
+            printf("\nVagten er tildelt %s.\n", m.navn);
+
+            information_om_vagter();
+
+        } else {
+            printf("Filen kunne ikke erstattes.\n");
+        }
+
+    } else {
+        remove("../src/midlertidige_vagter.txt");
+        printf("Vagten blev ikke fundet.\n");
+    }
 }
 
+
+// Fjerner en medarbejder fra en vagt
 void fratag_vagt(void) {
-    printf("Fratag vagt virker\n");
+    vagt_t v = {0};
+
+    int id;
+    int fundet = 0;
+    int resultat;
+
+    printf("Indtast vagtens ID: ");
+
+    if (scanf("%d", &id) != 1) {
+        return;
+    }
+
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        return;
+    }
+
+    FILE *temp = fopen("../src/midlertidige_vagter.txt", "w");
+
+    if (temp == NULL) {
+        printf("Den midlertidige fil kunne ikke åbnes.\n");
+        fclose(fil);
+        return;
+    }
+
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
+
+        if (v.id == id) {
+
+            if (v.medarbejder_id == 0) {
+                printf("Vagten er allerede ledig.\n");
+
+                fclose(fil);
+                fclose(temp);
+                remove("../src/midlertidige_vagter.txt");
+                return;
+            }
+
+            fundet = 1;
+
+            // Gør vagten ledig igen
+            v.medarbejder_id = 0;
+        }
+
+        fprintf(temp,
+                "%d %02d-%02d-%04d %02d:%02d "
+                "%02d-%02d-%04d %02d:%02d %s %d\n",
+                v.id,
+                v.start.tm_mday,
+                v.start.tm_mon,
+                v.start.tm_year,
+                v.start.tm_hour,
+                v.start.tm_min,
+                v.slut.tm_mday,
+                v.slut.tm_mon,
+                v.slut.tm_year,
+                v.slut.tm_hour,
+                v.slut.tm_min,
+                v.rolle,
+                v.medarbejder_id);
+    }
+
+    int fejl = resultat != EOF ||
+               ferror(fil) ||
+               ferror(temp);
+
+    fclose(fil);
+
+    if (fclose(temp) != 0) {
+        fejl = 1;
+    }
+
+    if (fejl) {
+        remove("../src/midlertidige_vagter.txt");
+        printf("Fejl ved filhåndtering.\n");
+        return;
+    }
+
+    if (fundet == 1) {
+
+        if (rename("../src/midlertidige_vagter.txt",
+                   "../src/vagter.txt") == 0) {
+
+            printf("\nMedarbejderen er fjernet fra vagten.\n");
+
+            information_om_vagter();
+
+        } else {
+            printf("Filen kunne ikke erstattes.\n");
+        }
+
+    } else {
+        remove("../src/midlertidige_vagter.txt");
+        printf("Vagten blev ikke fundet.\n");
+    }
 }
