@@ -14,6 +14,8 @@ add_executable(P1_Projekt
     src/file_handler.c
     src/menu.c
         include/types.h
+        src/automatic_schedule.c
+        include/automatic_schedule.h
 )
 
 target_include_directories(P1_Projekt PRIVATE include)
