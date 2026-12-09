@@ -333,16 +333,17 @@ void slet_vagt(void) {
 
     if (fundet == 1) {
 
-        if (rename("../src/midlertidige_vagter.txt",
+        if (remove("../src/vagter.txt") == 0 &&
+            rename("../src/midlertidige_vagter.txt",
                    "../src/vagter.txt") == 0) {
 
             printf("\nVagten er slettet.\n");
 
             information_om_vagter();
 
-        } else {
-            printf("Filen kunne ikke erstattes.\n");
-        }
+                   } else {
+                       printf("Filen kunne ikke erstattes.\n");
+                   }
 
     } else {
         remove("../src/midlertidige_vagter.txt");
