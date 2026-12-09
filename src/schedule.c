@@ -500,7 +500,8 @@ void tildel_vagt(void) {
 
     if (fundet == 1) {
 
-        if (rename("../src/midlertidige_vagter.txt",
+        if (remove("../src/vagter.txt") == 0 &&
+            rename("../src/midlertidige_vagter.txt",
                    "../src/vagter.txt") == 0) {
 
             printf("\nVagten er tildelt %s.\n", m.navn);
@@ -616,7 +617,8 @@ void fratag_vagt(void) {
 
     if (fundet == 1) {
 
-        if (rename("../src/midlertidige_vagter.txt",
+        if (remove("../src/vagter.txt") == 0 &&
+            rename("../src/midlertidige_vagter.txt",
                    "../src/vagter.txt") == 0) {
 
             printf("\nMedarbejderen er fjernet fra vagten.\n");
