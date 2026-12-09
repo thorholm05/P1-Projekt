@@ -56,7 +56,7 @@ void vagtplanMenu(void) {
                 break;
 
             case 2:
-                // Vis aktuel vagtplan
+                information_om_vagter();
                 break;
 
             case 3:
