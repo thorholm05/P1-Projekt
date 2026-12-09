@@ -36,7 +36,7 @@ int hviletid(vagt_t v1, vagt_t v2) {
     time_t start2 = mktime(&v2.start);
     time_t slut2 = mktime(&v2.slut);
 
-    // difftime beregner forskellen mellem to tidspunkter i sekunder.
+    // Difftime beregner forskellen mellem to tidspunkter i sekunder.
     // difftime(start2, slut1) beregner tiden fra vagt 1 slutter, til vagt 2 starter
     // difftime(start1, slut2) gør det omvendte, hvis vagt 2 kommer først
     // Vi trækker den ene vagts sluttidspunkt fra den anden vagts starttidspunkt.
