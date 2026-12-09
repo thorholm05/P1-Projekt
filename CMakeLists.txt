@@ -18,6 +18,7 @@ add_executable(P1_Projekt
         include/automatic_schedule.h
         src/qsort.c
         include/qsort.h
+        src/todo.c
 )
 
 target_include_directories(P1_Projekt PRIVATE include)
