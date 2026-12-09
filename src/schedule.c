@@ -4,6 +4,7 @@
 #include "schedule.h"
 #include "types.h"
 #include "file_handler.h"
+#include "constraints.h"
 
 
 // Udskriver den aktuelle vagtplan
@@ -407,6 +408,40 @@ void tildel_vagt(void) {
         return;
     }
 
+    // Indlæser alle vagter til kontrol af constraints
+    vagt_t vagter[500];
+    int antal_vagter = indlaes_vagter(vagter, 500);
+
+    if (antal_vagter == -1) {
+        return;
+    }
+
+    int vagt_index = -1;
+
+    for (int i = 0; i < antal_vagter; i++) {
+        if (vagter[i].id == vagt_id) {
+            vagt_index = i;
+            break;
+        }
+    }
+
+    if (vagt_index == -1) {
+        printf("Vagten blev ikke fundet.\n");
+        return;
+    }
+
+    if (vagter[vagt_index].medarbejder_id != 0) {
+        printf("Vagten er allerede tildelt.\n");
+        return;
+    }
+
+    // Kontrollerer rolle, overlap og hviletid i constraints.c
+    if (kan_tildeles(m, vagter[vagt_index],
+                     vagter, antal_vagter) == 0) {
+        printf("Medarbejderen kan ikke tildeles vagten.\n");
+        return;
+    }
+
     FILE *fil = fopen("../src/vagter.txt", "r");
 
     if (fil == NULL) {
@@ -442,16 +477,6 @@ void tildel_vagt(void) {
 
             if (v.medarbejder_id != 0) {
                 printf("Vagten er allerede tildelt.\n");
-
-                fclose(fil);
-                fclose(temp);
-                remove("../src/midlertidige_vagter.txt");
-                return;
-            }
-
-            // Kontrollerer medarbejderens rolle
-            if (strcmp(v.rolle, m.rolle) != 0) {
-                printf("Medarbejderen har ikke den rigtige rolle.\n");
 
                 fclose(fil);
                 fclose(temp);

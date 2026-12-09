@@ -88,3 +88,62 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     // Returnerer indlæste medarbejdere
     return antal;
 }
+
+// Indlæser alle vagter i et array
+int indlaes_vagter(vagt_t vagter[], int max_antal) {
+    FILE *fil = fopen("../src/vagter.txt", "r");
+
+    if (fil == NULL) {
+        printf("Vagtfilen kunne ikke åbnes.\n");
+        return -1;
+    }
+
+    vagt_t v = {0};
+    int antal = 0;
+    int resultat;
+
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
+
+        if (antal >= max_antal) {
+            printf("Der er for mange vagter.\n");
+            fclose(fil);
+            return -1;
+        }
+
+        // Tilpasser datoerne til struct tm
+        v.start.tm_mon -= 1;
+        v.start.tm_year -= 1900;
+
+        v.slut.tm_mon -= 1;
+        v.slut.tm_year -= 1900;
+
+        v.start.tm_isdst = -1;
+        v.slut.tm_isdst = -1;
+
+        vagter[antal] = v;
+        antal++;
+    }
+
+    if (resultat != EOF || ferror(fil)) {
+        printf("Fejl ved indlæsning af vagter.\n");
+        fclose(fil);
+        return -1;
+    }
+
+    fclose(fil);
+    return antal;
+}
