@@ -1,0 +1,6 @@
+#ifndef P1_PROJEKT_QSORT_H
+#define P1_PROJEKT_QSORT_H
+
+
+
+#endif //P1_PROJEKT_QSORT_H
