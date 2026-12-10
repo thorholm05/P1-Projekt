@@ -24,6 +24,7 @@ void greedy_algoritme(void) {
             medarbejder_id++;
                  }
         v_arr[i].medarbejder_id = m_arr[medarbejder_id].id;
+        printf("Vagt id: %d har fået medarbejder id: %d\n",v_arr[i].id, m_arr[medarbejder_id].id);
         // TODO: SØRG FOR AT VAGTPLANEN FAKTISK OPTIMERER GLOBALT (så den er greedy)
     }
 
