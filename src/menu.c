@@ -1,10 +1,11 @@
-
-#include <stdio.h>
 #include "menu.h"
+#include <stdio.h>
+
+#include "automatic_schedule.h"
 #include "employee.h"
 #include "types.h"
 #include "schedule.h"
-
+#include "greedy.h"
 void hovedMenu(void) {
     int valg = -1;
 
@@ -89,6 +90,7 @@ void vagtplanMenu(void) {
 
             case 3:
                 // Algoritme til automatisk vagtplan
+                automatisk_vagtplan();
                 break;
 
             case 4: {

@@ -7,6 +7,7 @@
 #include "types.h"
 #include "file_handler.h"
 
+
 void opret_medarbejder(medarbejder_t ny) {
     FILE *medarbejder_file = fopen("../src/medarbejder.txt", "a");
 
@@ -71,7 +72,7 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     //og hvilken plads i arrayet den næste medarbejder skal gemmes på.
 
     // Indlæser én medarbejder ad gangen fra filen, gør plads til 50 medarbejdere
-    while (antal < 50 &&
+    while (antal < MAX_MEDARBEJDER &&
            fscanf(medarbejder_file, "%d %49s %d %29s %d %d",
                   &m.id, m.navn, &m.alder, m.rolle,
                   &m.oenskedeTimer, &m.tildelteTimer) == 6) {
