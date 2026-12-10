@@ -409,8 +409,8 @@ void tildel_vagt(void) {
     }
 
     // Indlæser alle vagter til kontrol af constraints
-    vagt_t vagter[500];
-    int antal_vagter = indlaes_vagter(vagter, 500);
+    vagt_t vagter[MAX_VAGTER];
+    int antal_vagter = indlaes_vagter(vagter, MAX_VAGTER);
 
     if (antal_vagter == -1) {
         return;

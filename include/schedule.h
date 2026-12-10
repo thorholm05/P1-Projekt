@@ -1,6 +1,7 @@
 #ifndef SCHEDULE_H
 #define SCHEDULE_H
 
+#define MAX_VAGTER 500
 void information_om_vagter(void);
 void opret_vagt(void);
 void slet_vagt(void);

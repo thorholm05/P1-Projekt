@@ -2,7 +2,7 @@
 #define FILE_HANDLER_H
 
 #include "types.h"
-
+#define MAX_MEDARBEJDER 50
 void opret_medarbejder(medarbejder_t ny);
 void opret_vagter(vagt_t ny);
 int indlaes_medarbejdere(medarbejder_t medarbejdere[]);
