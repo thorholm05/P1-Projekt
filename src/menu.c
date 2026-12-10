@@ -81,7 +81,7 @@ void vagtplanMenu(void) {
 
         switch (valg) {
             case 1:
-                // Vis gammel vagtplan
+            vis_gammel_vagtplan();
                 break;
 
             case 2:

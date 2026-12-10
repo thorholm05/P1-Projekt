@@ -28,7 +28,7 @@ void opret_medarbejder(medarbejder_t ny) {
 }
 
 void opret_vagter(vagt_t ny) {
-    FILE *vagter_file = fopen("../src/vagter.txt", "a");
+    FILE *vagter_file = fopen("../src/vagtplaner/vagter.txt", "a");
 
     if (vagter_file == NULL) {
         printf("Filen kunne ikke åbnes.\n");
@@ -92,7 +92,7 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
 
 // Indlæser alle vagter i et array
 int indlaes_vagter(vagt_t vagter[], int max_antal) {
-    FILE *fil = fopen("../src/vagter.txt", "r");
+    FILE *fil = fopen("../src/vagtplaner/vagter.txt", "r");
 
     if (fil == NULL) {
         printf("Vagtfilen kunne ikke åbnes.\n");
