@@ -198,6 +198,7 @@ void medarbejderMenu(void) {
 
             case 3:
                 information_om_medarbejdere();
+
                 break;
 
             case 0:
