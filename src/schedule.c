@@ -46,7 +46,7 @@ void information_om_vagter(void) {
 
     FILE *fil = fopen("../src/vagter.txt", "r");
     if (fil == NULL) {
-        printf("Der er ingen tilgængelig vagtplan.\n");
+        printf("\nDer er ingen tilgængelig vagtplan.\n");
         return;
     }
 
@@ -67,7 +67,7 @@ void information_om_vagter(void) {
                 v.rolle,
                 &v.medarbejder_id)) == 13) {
         if (antal >= 1000) {
-            printf("For mange vagter.\n");
+            printf("\nFor mange vagter.\n");
             fclose(fil);
             return;
         }
@@ -75,7 +75,7 @@ void information_om_vagter(void) {
     }
 
     if (resultat != EOF || ferror(fil)) {
-        printf("Fejl ved læsning af vagtplanen.\n");
+        printf("\nFejl ved læsning af vagtplanen.\n");
         fclose(fil);
         return;
     }
@@ -122,6 +122,7 @@ void information_om_vagter(void) {
     printf("Antal vagter:    %d\n", antal);
     printf("Ledige vagter:   %d\n", ledige);
     printf("Tildelte vagter: %d\n", tildelte);
+    onsker_du_at_gemme();
 }
 
 
@@ -776,4 +777,80 @@ void fratag_vagt(void) {
         remove("../src/midlertidige_vagter.txt");
         printf("Vagten blev ikke fundet.\n");
     }
+}
+
+void gem_gammel_vagtplan(void) {
+    FILE *vagter;
+    FILE *gammel_vagtplan;
+    char linje[1000];
+
+    vagter = fopen("vagter.txt", "r");
+
+    if (vagter == NULL) {
+        printf("\nKunne ikke finde vagtplanen.\n");
+        return;
+    }
+
+    gammel_vagtplan = fopen("gammel_vagtplan.txt", "a");
+
+
+    while (fgets(linje, sizeof(linje), vagter) != NULL) {
+        fprintf(gammel_vagtplan, "%s", linje);
+    }
+
+    remove("../src/vagter.txt");
+
+    fclose(vagter);
+    fclose(gammel_vagtplan);
+
+    printf("\n\nDen gamle vagtplan er nu gemt.\n\n");
+}
+
+
+void onsker_du_at_gemme(void) {
+    int valg = -1;
+
+    do {
+        printf("\n===== Du har nu følgende valgmuligheder =====\n");
+        printf("\n ----- Ønsker du at gemme vagtplanen -----\n");
+        printf("1. Ja, slet aktuel vagtplan og gem under 'gamle vagtplan'\n" );
+        printf("2. Nej, beholde den aktuelle vagtplan\n");
+        printf("Indtast valg: ");
+        if (scanf("%d", &valg) != 1) {
+            int tegn;
+
+            while ((tegn = getchar()) != '\n' && tegn != EOF) {
+            }
+            if (tegn == EOF) {
+                return;
+            }
+            valg = -1;
+            printf("\nUgyldig indtastning.\n");
+            continue;
+        }
+        switch (valg) {
+            case 1:
+                gem_gammel_vagtplan();
+                valg = 0;
+                break;
+
+            case 2:
+                valg = 0;
+                break;
+
+            case 0:
+                break;
+
+            default:
+                printf("\nUgyldigt valg\n");
+                break;
+        }
+    }
+    while (valg != 0);
+}
+
+void indtast_uge_nr (void) {
+    int uge_nr;
+    printf("Hvilket uge nummer skal vagtplanen gemmes under?");
+    scanf("%d", &uge_nr);
 }
