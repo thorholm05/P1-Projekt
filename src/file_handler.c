@@ -36,7 +36,7 @@ void opret_vagter(vagt_t ny) {
     }
 
     fprintf(vagter_file,
-            "%d %02d-%02d-%04d %02d:%02d %02d-%02d-%04d %02d:%02d %s %d\n",
+            "%d %02d-%02d-%04d %02d:%02d %02d-%02d-%04d %02d:%02d %s %d %d\n",
             ny.id,
             ny.start.tm_mday,
             ny.start.tm_mon + 1,
@@ -49,7 +49,8 @@ void opret_vagter(vagt_t ny) {
             ny.slut.tm_hour,
             ny.slut.tm_min,
             ny.rolle,
-            ny.medarbejder_id);
+            ny.medarbejder_id,
+            ny.minimumsalder);
 
     fclose(vagter_file);
 }
@@ -90,6 +91,55 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     return antal;
 }
 
+// Indlæser én vagt fra en linje i tekstfilen.
+// Gamle vagtplaner uden minimumsalder læses med minimumsalder 0.
+int laes_vagt(FILE *fil, vagt_t *v) {
+    char linje[256];
+    char ekstra;
+    int position = 0;
+    int resultat;
+
+    if (fgets(linje, sizeof(linje), fil) == NULL) {
+        return EOF;
+    }
+
+    resultat = sscanf(linje,
+                      "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d%n",
+                      &v->id,
+                      &v->start.tm_mday,
+                      &v->start.tm_mon,
+                      &v->start.tm_year,
+                      &v->start.tm_hour,
+                      &v->start.tm_min,
+                      &v->slut.tm_mday,
+                      &v->slut.tm_mon,
+                      &v->slut.tm_year,
+                      &v->slut.tm_hour,
+                      &v->slut.tm_min,
+                      v->rolle,
+                      &v->medarbejder_id,
+                      &position);
+
+    if (resultat != 13) {
+        return 0;
+    }
+
+    // Minimumsalderen er det sidste tal på linjen i det nye filformat.
+    v->minimumsalder = 0;
+    resultat = sscanf(linje + position, " %d %c",
+                      &v->minimumsalder, &ekstra);
+
+    if (resultat != EOF && resultat != 1) {
+        return 0;
+    }
+
+    if (v->minimumsalder != 0 && v->minimumsalder != 18) {
+        return 0;
+    }
+
+    return 1;
+}
+
 // Indlæser alle vagter i et array
 int indlaes_vagter(vagt_t vagter[], int max_antal) {
     FILE *fil = fopen("../src/vagtplaner/vagter.txt", "r");
@@ -103,21 +153,7 @@ int indlaes_vagter(vagt_t vagter[], int max_antal) {
     int antal = 0;
     int resultat;
 
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
 
         if (antal >= max_antal) {
             printf("Der er for mange vagter.\n");

@@ -13,6 +13,15 @@ int korrekt_rolle(medarbejder_t m, vagt_t v) {
     return 0;
 }
 
+// Tjekker om medarbejderen opfylder vagtens alderskrav
+int korrekt_alder(medarbejder_t m, vagt_t v) {
+    if (m.alder >= v.minimumsalder) {
+        return 1;
+    }
+
+    return 0;
+}
+
 // Tjekker om to vagter overlapper
 int overlapper(vagt_t v1, vagt_t v2) {
     time_t start1 = mktime(&v1.start);
@@ -58,6 +67,11 @@ int kan_tildeles(medarbejder_t m, vagt_t v,
 
     // Tjekker om medarbejderens rolle passer
     if (korrekt_rolle(m, v) == 0) {
+        return 0;
+    }
+
+    // Tjekker om medarbejderen opfylder vagtens alderskrav
+    if (korrekt_alder(m, v) == 0) {
         return 0;
     }
 

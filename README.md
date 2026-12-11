@@ -19,9 +19,9 @@ Programmet er skrevet i C og bruges gennem en tekstbaseret menu. Medarbejdere og
 
 ### Vagtplaner
 
-- Oprettelse og sletning af vagter med ID, start- og sluttidspunkt samt påkrævet arbejdsrolle.
+- Oprettelse og sletning af vagter med ID, start- og sluttidspunkt samt påkrævet arbejdsrolle og minimumsalder (0 eller 18 år).
 - Manuel tildeling og fratildeling af vagter.
-- Visning af medarbejdere med den påkrævede rolle ved manuel tildeling.
+- Visning af medarbejdere, der opfylder rolle- og alderskravet ved manuel tildeling.
 - Visning af den aktuelle vagtplan, sorteret efter dato, rolle og starttidspunkt.
 - Oversigt over antal vagter, ledige vagter og tildelte vagter.
 - Arkivering af den aktuelle vagtplan under et valgt ugenummer og visning af tidligere vagtplaner.
@@ -34,12 +34,13 @@ Hver medarbejder har én arbejdsrolle, og hver vagt kræver én bestemt rolle. D
 Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 
 - Medarbejderens rolle skal passe til vagtens rolle.
+- Medarbejderen skal opfylde vagtens minimumsalder. Vagter med alderskrav 18 år kan kun tildeles medarbejdere på mindst 18 år.
 - Medarbejderens vagter må ikke overlappe.
 - Der skal være mindst 11 timers hviletid mellem medarbejderens vagter.
 
 ## Algoritmer og fairness
 
-**Greedy:** Gennemgår vagterne og tildeler i den nuværende version den første medarbejder, der opfylder de implementerede begræsninger. Prioritering efter fairness og håndtering af situationer uden egnede medarbejdere mangler endnu.
+**Greedy:** Gennemgår vagterne og tildeler i den nuværende version den første medarbejder, der opfylder de implementerede begræsninger. Vagter uden egnede medarbejdere forbliver ledige. Prioritering efter fairness mangler endnu.
 
 **Local Search:** Skal forbedre den indledende vagtplan ved at ændre vagttildelinger og vurdere resultatet ud fra en omkostningsfunktion. 
 
@@ -53,7 +54,7 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 | `src/menu.c` | Hovedmenu, vagtplansmenu, medarbejdermenu og brugerinput. |
 | `src/employee.c` | Oprettelse, visning, redigering og sletning af medarbejdere. |
 | `src/schedule.c` | Oprettelse, sletning, tildeling, fratildeling, visning og arkivering af vagter. |
-| `src/constraints.c` | Kontrol af arbejdsroller, overlappende vagter og hviletid. |
+| `src/constraints.c` | Kontrol af arbejdsroller, alderskrav, overlappende vagter og hviletid. |
 | `src/fairness.c` | Beregning af kvadreret afvigelse og minimax. |
 | `src/greedy.c` | Foreløbig automatisk tildeling af vagter. |
 | `src/local_search.c` | Reserveret til optimering af vagtplanen med Local Search. |
@@ -72,10 +73,10 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 | Datafil | Indhold |
 | --- | --- |
 | `src/medarbejder.txt` | ID, navn, alder, rolle, ønskede timer og tildelte timer. |
-| `src/vagtplaner/vagter.txt` | Aktuel vagtplan med vagt-ID, start- og sluttidspunkt, rolle og medarbejder-ID. |
+| `src/vagtplaner/vagter.txt` | Aktuel vagtplan med vagt-ID, start- og sluttidspunkt, rolle, medarbejder-ID og minimumsalder. |
 | `src/vagtplaner/gammel_vagtplan_<ugenummer>.txt` | Arkiveret vagtplan for det valgte ugenummer. |
 
-Ved redigering og sletning benyttes midlertidige tekstfiler. En ledig vagt har medarbejder-ID 0. Ved arkivering kopieres den aktuelle vagtplan til en historisk fil, hvorefter den aktuelle fil slettes.
+Ved redigering og sletning benyttes midlertidige tekstfiler. En ledig vagt har medarbejder-ID 0. Minimumsalderen gemmes som det sidste tal på hver vagtlinje (0 eller 18). Ældre vagtplaner uden dette felt læses med minimumsalder 0; alderskrav skal derfor angives på ny for eventuelle eksisterende 18+-vagter. Ved arkivering kopieres den aktuelle vagtplan til en historisk fil, hvorefter den aktuelle fil slettes.
 
 ## Kørsel af programmet
 

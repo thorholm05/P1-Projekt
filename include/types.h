@@ -16,6 +16,7 @@ typedef struct {
     struct tm start;
     struct tm slut;
     char rolle[30];
+    int minimumsalder;
     int medarbejder_id;
 } vagt_t;
 
