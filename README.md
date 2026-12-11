@@ -4,9 +4,9 @@ Projektet er udviklet som en del af P1 på Softwareuddannelsen ved Aalborg Unive
 
 ## Om projektet
 
-Projektet omhandler udviklingen af et vagtplanlægningssystem til en restaurant. Formålet er at generere vagtplaner med fokus på fairness, medarbejdernes ønskede arbejdstimer og arbejdspladsens krav.
+Projektet omhandler udviklingen af et vagtplanlægningssystem til en restaurant. Formålet er at generere vagtplaner med fokus på fairness, medarbejdernes ønskede arbejdstimer og begrænsninger.
 
-Programmet er skrevet i C og betjenes gennem en tekstbaseret menu. Medarbejdere og vagtplaner gemmes i tekstfiler.
+Programmet er skrevet i C og bruges gennem en tekstbaseret menu. Medarbejdere og vagtplaner gemmes i tekstfiler.
 
 ## Funktionalitet
 
@@ -25,9 +25,9 @@ Programmet er skrevet i C og betjenes gennem en tekstbaseret menu. Medarbejdere 
 - Visning af den aktuelle vagtplan, sorteret efter dato, rolle og starttidspunkt.
 - Oversigt over antal vagter, ledige vagter og tildelte vagter.
 - Arkivering af den aktuelle vagtplan under et valgt ugenummer og visning af tidligere vagtplaner.
-- Automatisk vagttildeling ved hjælp af den foreløbige Greedy-algoritme.
+- Automatisk vagttildeling
 
-### Arbejdsroller og constraints
+### Arbejdsroller og begrænsninger
 
 Hver medarbejder har én arbejdsrolle, og hver vagt kræver én bestemt rolle. De mulige roller er rengøring, kok, tjener og opvasker.
 
@@ -39,11 +39,11 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 
 ## Algoritmer og fairness
 
-**Greedy:** Gennemgår vagterne og tildeler i den nuværende version den første medarbejder, der opfylder de implementerede constraints. Prioritering efter fairness og håndtering af situationer uden egnede medarbejdere mangler endnu.
+**Greedy:** Gennemgår vagterne og tildeler i den nuværende version den første medarbejder, der opfylder de implementerede begræsninger. Prioritering efter fairness og håndtering af situationer uden egnede medarbejdere mangler endnu.
 
-**Local Search:** Skal efter planen forbedre den indledende vagtplan ved at ændre vagttildelinger og vurdere resultatet ud fra en omkostningsfunktion. Algoritmen er endnu ikke implementeret.
+**Local Search:** Skal forbedre den indledende vagtplan ved at ændre vagttildelinger og vurdere resultatet ud fra en omkostningsfunktion. 
 
-**Fairness:** Beregner en medarbejders omkostning ud fra den kvadrerede forskel mellem ønskede og tildelte timer, divideret med de ønskede timer og ganget med 100. Modulet indeholder også en minimax-funktion, der finder den største individuelle omkostning. Beregningerne er endnu ikke integreret i den automatiske vagttildeling.
+**Fairness:** Beregner en medarbejders omkostning ud fra den kvadrerede forskel mellem ønskede og tildelte timer, divideret med de ønskede timer og ganget med 100. Modulet indeholder også en minimax-funktion, der finder den største individuelle omkostning. 
 
 ## Filstruktur
 
