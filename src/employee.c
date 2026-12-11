@@ -1,10 +1,56 @@
 #include <stdio.h>
-#include "input.h"
+#include "menu.h"
 #include <limits.h>
 #include <string.h>
 #include "employee.h"
 #include "types.h"
 #include "file_handler.h"
+
+// Navne gemmes som ét ord i medarbejderfilen.
+// Tillader bogstaver, danske og andre latinske accenttegn,
+// samt bindestreg og apostrof mellem bogstaver.
+int laes_navn(char navn[50]) {
+    char linje[50];
+    int resultat;
+
+    while ((resultat = scanf("%49s", linje)) != EOF) {
+        if (ryd_input() == 1 && resultat == 1) {
+            int gyldigt = 1;
+            int sidste_bogstav = 0;
+
+            for (int i = 0; linje[i] != '\0'; i++) {
+                unsigned char tegn = (unsigned char)linje[i];
+                unsigned char naeste = (unsigned char)linje[i + 1];
+
+                if ((tegn >= 'A' && tegn <= 'Z') ||
+                    (tegn >= 'a' && tegn <= 'z')) {
+                    sidste_bogstav = 1;
+                } else if (tegn == 0xC3 && naeste >= 0x80 &&
+                           naeste <= 0xBF && naeste != 0x97 &&
+                           naeste != 0xB7) {
+                    // UTF-8 bogstaver som æ, ø, å og é.
+                    sidste_bogstav = 1;
+                    i++;
+                } else if ((tegn == '-' || tegn == '\'') &&
+                           sidste_bogstav == 1) {
+                    sidste_bogstav = 0;
+                } else {
+                    gyldigt = 0;
+                    break;
+                }
+            }
+
+            if (gyldigt == 1 && sidste_bogstav == 1) {
+                strcpy(navn, linje);
+                return 1;
+            }
+        }
+
+        printf("Ugyldigt navn. Indtast ét navn med højst 49 bytes: ");
+    }
+
+    return 0;
+}
 
 void information_om_medarbejdere(void) {
     medarbejder_t m;

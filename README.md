@@ -51,8 +51,7 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 | Fil eller mappe | Formål |
 | --- | --- |
 | `src/main.c` | Programmets start, UTF-8-indstilling på Windows og åbning af hovedmenuen. |
-| `src/menu.c` | Hovedmenu, vagtplansmenu og medarbejdermenu. |
-| `src/input.c` | Fælles validering af heltal, navne, datoer og tidspunkter. |
+| `src/menu.c` | Hovedmenu, vagtplansmenu, medarbejdermenu og fælles validering af talinput. |
 | `src/employee.c` | Oprettelse, visning, redigering og sletning af medarbejdere. |
 | `src/schedule.c` | Oprettelse, sletning, tildeling, fratildeling, visning og arkivering af vagter. |
 | `src/constraints.c` | Kontrol af arbejdsroller, alderskrav, overlappende vagter og hviletid. |
@@ -81,7 +80,7 @@ Ved redigering og sletning benyttes midlertidige tekstfiler. En ledig vagt har m
 
 ## Validering af brugerinput
 
-Programmet kontrollerer hele inputlinjen og beder om en ny indtastning ved ugyldige værdier. Menuvalg, roller, positive ID'er, alder (1-120), ønskede ugentlige timer (0-168), minimumsalder (0 eller 18), ugenumre (1-53), kalenderdatoer og klokkeslæt valideres. Navne skal være ét ord, da medarbejderfilen bruger mellemrum som separator. Ved afsluttet input afbrydes den aktuelle handling.
+Programmet bruger scanf til brugerinput og getchar til at fjerne og kontrollere resten af linjen. Ved ugyldige værdier bedes brugeren om en ny indtastning. Menuvalg, roller, positive ID'er, alder (1-120), ønskede ugentlige timer (0-168), minimumsalder (0 eller 18), ugenumre (1-53), kalenderdatoer og klokkeslæt valideres. Navne skal være ét ord, da medarbejderfilen bruger mellemrum som separator. Ved afsluttet input afbrydes den aktuelle handling.
 
 ## Kørsel af programmet
 

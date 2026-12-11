@@ -1,12 +1,53 @@
 #include "menu.h"
 #include <stdio.h>
-#include "input.h"
 
 #include "automatic_schedule.h"
 #include "employee.h"
 #include "types.h"
 #include "schedule.h"
 #include "greedy.h"
+// Fjerner resten af linjen efter scanf.
+// Returnerer 0, hvis der er ekstra tegn ud over mellemrum.
+int ryd_input(void) {
+    int tegn;
+    int gyldigt = 1;
+
+    while ((tegn = getchar()) != '\n' && tegn != EOF) {
+        if (tegn != ' ' && tegn != '\t' && tegn != '\r') {
+            gyldigt = 0;
+        }
+    }
+
+    return gyldigt;
+}
+
+// Læser et helt tal inden for det angivne interval.
+int laes_tal(int *tal, int min, int max) {
+    long long vaerdi;
+    int resultat;
+    int gyldigt;
+
+    do {
+        // Begrænser antal tegn, så meget store tal ikke giver overflow.
+        resultat = scanf("%11lld", &vaerdi);
+
+        if (resultat == EOF) {
+            return 0;
+        }
+
+        gyldigt = ryd_input();
+
+        if (resultat == 1 && gyldigt == 1 &&
+            vaerdi >= min && vaerdi <= max) {
+            *tal = (int)vaerdi;
+            return 1;
+        }
+
+        printf("Ugyldigt input. Indtast et helt tal mellem %d og %d: ",
+               min, max);
+    } while (1);
+}
+
 void hovedMenu(void) {
     int valg = -1;
 

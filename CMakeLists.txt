@@ -13,7 +13,6 @@ add_executable(P1_Projekt
     src/local_search.c
     src/file_handler.c
     src/menu.c
-    src/input.c
         include/types.h
         src/automatic_schedule.c
         include/automatic_schedule.h
