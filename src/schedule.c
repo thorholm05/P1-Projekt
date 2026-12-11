@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include "input.h"
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -155,35 +157,31 @@ void opret_vagt(void) {
 
     printf("Indtast startdato (DD-MM-YYYY): ");
 
-    if (scanf("%d-%d-%d",
-              &ny.start.tm_mday,
-              &ny.start.tm_mon,
-              &ny.start.tm_year) != 3) {
+    if (laes_dato(&ny.start.tm_mday,
+                  &ny.start.tm_mon,
+                  &ny.start.tm_year) == 0) {
         return;
     }
 
     printf("Indtast starttid (HH:MM): ");
 
-    if (scanf("%d:%d",
-              &ny.start.tm_hour,
-              &ny.start.tm_min) != 2) {
+    if (laes_tid(&ny.start.tm_hour,
+                 &ny.start.tm_min) == 0) {
         return;
     }
 
     printf("Indtast slutdato (DD-MM-YYYY): ");
 
-    if (scanf("%d-%d-%d",
-              &ny.slut.tm_mday,
-              &ny.slut.tm_mon,
-              &ny.slut.tm_year) != 3) {
+    if (laes_dato(&ny.slut.tm_mday,
+                  &ny.slut.tm_mon,
+                  &ny.slut.tm_year) == 0) {
         return;
     }
 
     printf("Indtast sluttid (HH:MM): ");
 
-    if (scanf("%d:%d",
-              &ny.slut.tm_hour,
-              &ny.slut.tm_min) != 2) {
+    if (laes_tid(&ny.slut.tm_hour,
+                 &ny.slut.tm_min) == 0) {
         return;
     }
 
@@ -216,7 +214,7 @@ void opret_vagt(void) {
         printf("4. Opvasker\n");
         printf("Indtast valg: ");
 
-        if (scanf("%d", &rolle_valg) != 1) {
+        if (laes_tal(&rolle_valg, 1, 4) == 0) {
             return;
         }
 
@@ -246,8 +244,7 @@ void opret_vagt(void) {
 
     do {
         printf("Minimumsalder (0 = ingen alderskrav, 18 = 18+): ");
-        if (scanf("%d", &ny.minimumsalder) != 1) {
-            printf("Ugyldig indtastning.\n");
+        if (laes_tal(&ny.minimumsalder, 0, 18) == 0) {
             return;
         }
 
@@ -279,7 +276,7 @@ void slet_vagt(void) {
 
     printf("Indtast ID på vagten, der skal slettes: ");
 
-    if (scanf("%d", &id) != 1) {
+    if (laes_tal(&id, 1, INT_MAX) == 0) {
         return;
     }
 
@@ -444,7 +441,7 @@ void tildel_vagt(void) {
 
     printf("Indtast vagtens ID: ");
 
-    if (scanf("%d", &vagt_id) != 1) {
+    if (laes_tal(&vagt_id, 1, INT_MAX) == 0) {
         return;
     }
 
@@ -454,8 +451,7 @@ void tildel_vagt(void) {
 
     printf("Indtast medarbejderens ID: ");
 
-    if (scanf("%d", &medarbejder_id) != 1 ||
-        medarbejder_id <= 0) {
+    if (laes_tal(&medarbejder_id, 1, INT_MAX) == 0) {
         return;
     }
 
@@ -623,7 +619,7 @@ void fratag_vagt(void) {
 
     printf("Indtast vagtens ID: ");
 
-    if (scanf("%d", &id) != 1) {
+    if (laes_tal(&id, 1, INT_MAX) == 0) {
         return;
     }
 
@@ -716,77 +712,44 @@ void fratag_vagt(void) {
     }
 }
 
-void indtast_uge_nr (void) {
-    char fil [200];
+int indtast_uge_nr(void) {
     int uge_nr;
 
-    printf("\nHvilket uge nummer skal vagtplanen gemmes under?\n");
-    printf("Indtast uge nummer: ");
-    scanf("%d", &uge_nr);
+    printf("\nHvilket ugenummer skal vagtplanen gemmes under?\n");
+    printf("Indtast ugenummer: ");
 
+    if (laes_tal(&uge_nr, 1, 53) == 0) {
+        return 0;
+    }
 
-    snprintf(fil, sizeof(fil),
-        "../src/vagtplaner/gammel_vagtplan_%d.txt",uge_nr);
-
-    rename("../src/vagtplaner/gammel_vagtplan.txt", fil);
+    return uge_nr;
 }
 
 void gem_gammel_vagtplan(void) {
-    FILE *vagter;
-    FILE *gammel_vagtplan;
-    char linje[1000];
-    int fejl = 0;
+    char fil[200];
+    int uge_nr = indtast_uge_nr();
 
-    // Åbner den aktuelle vagtplan
-    vagter = fopen("../src/vagtplaner/vagter.txt", "r");
-
-    if (vagter == NULL) {
-        printf("\nKunne ikke finde vagtplanen.\n");
+    if (uge_nr == 0) {
         return;
     }
 
-    // Åbner eller opretter filen til gamle vagtplaner
-    gammel_vagtplan = fopen(
-        "../src/vagtplaner/gammel_vagtplan.txt", "a");
+    snprintf(fil, sizeof(fil),
+             "../src/vagtplaner/gammel_vagtplan_%d.txt", uge_nr);
 
-    if (gammel_vagtplan == NULL) {
-        printf("\nKunne ikke åbne gammel vagtplan.\n");
-        fclose(vagter);
+    // Undgår at overskrive en tidligere vagtplan.
+    FILE *gammel = fopen(fil, "r");
+    if (gammel != NULL) {
+        fclose(gammel);
+        printf("Der findes allerede en vagtplan for denne uge.\n");
         return;
     }
 
-    // Kopierer den aktuelle vagtplan
-    while (fgets(linje, sizeof(linje), vagter) != NULL) {
-        if (fprintf(gammel_vagtplan, "%s", linje) < 0) {
-            fejl = 1;
-            break;
-        }
-    }
-
-    // Kontrollerer for læsefejl
-    if (ferror(vagter)) {
-        fejl = 1;
-    }
-
-    // Lukker begge filer
-    fclose(vagter);
-
-    if (fclose(gammel_vagtplan) != 0) {
-        fejl = 1;
-    }
-
-    // Beholder den aktuelle vagtplan ved fejl
-    if (fejl) {
-        printf("\nFejl ved kopiering af vagtplanen.\n");
+    // Flytter den aktuelle vagtplan til det valgte ugenummer.
+    if (rename("../src/vagtplaner/vagter.txt", fil) != 0) {
+        printf("Vagtplanen kunne ikke gemmes.\n");
         return;
     }
 
-    // Sletter den aktuelle vagtplan
-    if (remove("../src/vagtplaner/vagter.txt") != 0) {
-        printf("\nVagtplanen er gemt, men kunne ikke slettes.\n");
-        return;
-    }
-    indtast_uge_nr();
     printf("\nDen gamle vagtplan er nu gemt.\n");
 }
 
@@ -798,18 +761,10 @@ void onsker_du_at_gemme(void) {
         printf("\n ----- Ønsker du at gemme vagtplanen -----\n");
         printf("1. Ja, slet aktuel vagtplan og gem under 'gamle vagtplan'\n" );
         printf("2. Nej, beholde den aktuelle vagtplan\n");
+        printf("0. Tilbage\n");
         printf("Indtast valg: ");
-        if (scanf("%d", &valg) != 1) {
-            int tegn;
-
-            while ((tegn = getchar()) != '\n' && tegn != EOF) {
-            }
-            if (tegn == EOF) {
-                return;
-            }
-            valg = -1;
-            printf("\nUgyldig indtastning.\n");
-            continue;
+        if (laes_tal(&valg, 0, 2) == 0) {
+            return;
         }
         switch (valg) {
             case 1:
@@ -844,7 +799,9 @@ void vis_gammel_vagtplan(void) {
 
     printf("Hvilket uge nummer vil du gerne have vist?\n");
     printf("Indtast uge nummer: ");
-    scanf("%d", &valgt_uge_nr);
+    if (laes_tal(&valgt_uge_nr, 1, 53) == 0) {
+        return;
+    }
 
     snprintf(fil_navn, sizeof(fil_navn),
      "../src/vagtplaner/gammel_vagtplan_%d.txt",valgt_uge_nr);

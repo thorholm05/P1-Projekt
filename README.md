@@ -51,7 +51,8 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 | Fil eller mappe | Formål |
 | --- | --- |
 | `src/main.c` | Programmets start, UTF-8-indstilling på Windows og åbning af hovedmenuen. |
-| `src/menu.c` | Hovedmenu, vagtplansmenu, medarbejdermenu og brugerinput. |
+| `src/menu.c` | Hovedmenu, vagtplansmenu og medarbejdermenu. |
+| `src/input.c` | Fælles validering af heltal, navne, datoer og tidspunkter. |
 | `src/employee.c` | Oprettelse, visning, redigering og sletning af medarbejdere. |
 | `src/schedule.c` | Oprettelse, sletning, tildeling, fratildeling, visning og arkivering af vagter. |
 | `src/constraints.c` | Kontrol af arbejdsroller, alderskrav, overlappende vagter og hviletid. |
@@ -76,7 +77,11 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 | `src/vagtplaner/vagter.txt` | Aktuel vagtplan med vagt-ID, start- og sluttidspunkt, rolle, medarbejder-ID og minimumsalder. |
 | `src/vagtplaner/gammel_vagtplan_<ugenummer>.txt` | Arkiveret vagtplan for det valgte ugenummer. |
 
-Ved redigering og sletning benyttes midlertidige tekstfiler. En ledig vagt har medarbejder-ID 0. Minimumsalderen gemmes som det sidste tal på hver vagtlinje (0 eller 18). Ældre vagtplaner uden dette felt læses med minimumsalder 0; alderskrav skal derfor angives på ny for eventuelle eksisterende 18+-vagter. Ved arkivering kopieres den aktuelle vagtplan til en historisk fil, hvorefter den aktuelle fil slettes.
+Ved redigering og sletning benyttes midlertidige tekstfiler. En ledig vagt har medarbejder-ID 0. Minimumsalderen gemmes som det sidste tal på hver vagtlinje (0 eller 18). Ældre vagtplaner uden dette felt læses med minimumsalder 0; alderskrav skal derfor angives på ny for eventuelle eksisterende 18+-vagter. Ved arkivering omdøbes den aktuelle vagtplan til en historisk fil med det valgte ugenummer. Eksisterende arkiver overskrives ikke.
+
+## Validering af brugerinput
+
+Programmet kontrollerer hele inputlinjen og beder om en ny indtastning ved ugyldige værdier. Menuvalg, roller, positive ID'er, alder (1-120), ønskede ugentlige timer (0-168), minimumsalder (0 eller 18), ugenumre (1-53), kalenderdatoer og klokkeslæt valideres. Navne skal være ét ord, da medarbejderfilen bruger mellemrum som separator. Ved afsluttet input afbrydes den aktuelle handling.
 
 ## Kørsel af programmet
 
