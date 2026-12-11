@@ -43,7 +43,7 @@ int laes_tal(int *tal, int min, int max) {
             return 1;
         }
 
-        printf("Ugyldigt input. Indtast et helt tal mellem %d og %d: ",
+        printf("Ugyldigt input. Indtast et tal mellem %d og %d: ",
                min, max);
     } while (1);
 }
