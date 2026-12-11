@@ -1,5 +1,6 @@
 #include <stdio.h>
-#include "input.h"
+#include "menu.h"
+#include <ctype.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,77 @@
 #include "file_handler.h"
 #include "constraints.h"
 
+
+// Kontrollerer formatet DD-MM-YYYY og at datoen findes.
+int laes_dato(int *dag, int *maaned, int *aar) {
+    char linje[11];
+    int d, m, a;
+    int resultat;
+    int dage_pr_maaned[] = {31, 28, 31, 30, 31, 30,
+                           31, 31, 30, 31, 30, 31};
+
+    while ((resultat = scanf("%10s", linje)) != EOF) {
+        if (ryd_input() == 1 && resultat == 1 && strlen(linje) == 10 &&
+            linje[2] == '-' && linje[5] == '-') {
+            int gyldigt = 1;
+
+            for (int i = 0; i < 10; i++) {
+                if (i != 2 && i != 5 &&
+                    !isdigit((unsigned char)linje[i])) {
+                    gyldigt = 0;
+                }
+            }
+
+            if (gyldigt == 1 &&
+                sscanf(linje, "%2d-%2d-%4d", &d, &m, &a) == 3 &&
+                a >= 1900 && m >= 1 && m <= 12) {
+
+                // Februar har 29 dage i skudår.
+                dage_pr_maaned[1] = 28;
+                if (a % 400 == 0 || (a % 4 == 0 && a % 100 != 0)) {
+                    dage_pr_maaned[1] = 29;
+                }
+
+                if (d >= 1 && d <= dage_pr_maaned[m - 1]) {
+                    *dag = d;
+                    *maaned = m;
+                    *aar = a;
+                    return 1;
+                }
+            }
+        }
+
+        printf("Ugyldig dato. Indtast dato (DD-MM-YYYY): ");
+    }
+
+    return 0;
+}
+
+// Kontrollerer formatet HH:MM og at tidspunktet findes.
+int laes_tid(int *time, int *minut) {
+    char linje[6];
+    int t, m;
+    int resultat;
+
+    while ((resultat = scanf("%5s", linje)) != EOF) {
+        if (ryd_input() == 1 && resultat == 1 && strlen(linje) == 5 && linje[2] == ':' &&
+            isdigit((unsigned char)linje[0]) &&
+            isdigit((unsigned char)linje[1]) &&
+            isdigit((unsigned char)linje[3]) &&
+            isdigit((unsigned char)linje[4]) &&
+            sscanf(linje, "%2d:%2d", &t, &m) == 2 &&
+            t >= 0 && t <= 23 && m >= 0 && m <= 59) {
+
+            *time = t;
+            *minut = m;
+            return 1;
+        }
+
+        printf("Ugyldigt tidspunkt. Indtast tid (HH:MM): ");
+    }
+
+    return 0;
+}
 
 // Sammenligner  fro to vagter
 static int sammenlign_dato(const vagt_t *v1, const vagt_t *v2) {
