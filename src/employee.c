@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include "input.h"
+#include <limits.h>
 #include <string.h>
 #include "employee.h"
 #include "types.h"
@@ -74,10 +76,14 @@ void indtast_info(void) {
     printf("Medarbejderens ID: %d\n", ny.id);
 
     printf("Indtast navn: ");
-    scanf("%49s", ny.navn);
+    if (laes_navn(ny.navn) == 0) {
+        return;
+    }
 
     printf("Indtast alder: ");
-    scanf("%d", &ny.alder);
+    if (laes_tal(&ny.alder, 1, 120) == 0) {
+        return;
+    }
 
 
     do {
@@ -87,7 +93,9 @@ void indtast_info(void) {
         printf("3. Tjener\n");
         printf("4. Opvasker\n");
         printf("Indtast valg: ");
-        scanf("%d", &rolle_valg);
+        if (laes_tal(&rolle_valg, 1, 4) == 0) {
+            return;
+        }
 
         switch (rolle_valg) {
             case 1:
@@ -114,7 +122,9 @@ void indtast_info(void) {
     } while (rolle_valg < 1 || rolle_valg > 4);
 
     printf("Indtast ønskede timer: ");
-    scanf("%d", &ny.oenskedeTimer);
+    if (laes_tal(&ny.oenskedeTimer, 0, 168) == 0) {
+        return;
+    }
 
     ny.tildelteTimer = 0;
 
@@ -147,7 +157,7 @@ void rediger_information() {
 
     printf("Indtast medarbejderens ID: \n");
 
-    if (scanf("%d", &id) != 1) {
+    if (laes_tal(&id, 1, INT_MAX) == 0) {
         fclose(fil);
         fclose(temp);
         remove("../src/midlertidig.txt");
@@ -173,14 +183,12 @@ void rediger_information() {
 
             printf("\n Indtast nye ønskede timer: ");
 
-            if (scanf("%d", &m.oenskedeTimer) != 1 ||
-                m.oenskedeTimer < 0) {
+            if (laes_tal(&m.oenskedeTimer, 0, 168) == 0) {
 
                 fclose(fil);
                 fclose(temp);
                 remove("../src/midlertidig.txt");
 
-                printf("Ugyldig indtastning.\n");
                 return;
             }
         }
@@ -237,7 +245,7 @@ void slet_medarbejder() {
 
     printf("Indtast ID på den, der skal slettes: ");
 
-    if (scanf("%d", &id) != 1) {
+    if (laes_tal(&id, 1, INT_MAX) == 0) {
         return;
     }
 

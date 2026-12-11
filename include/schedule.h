@@ -9,6 +9,6 @@ void tildel_vagt(void);
 void fratag_vagt(void);
 void gem_gammel_vagtplan(void);
 void onsker_du_at_gemme(void);
-void indtast_uge_nr (void);
+int indtast_uge_nr(void);
 void vis_gammel_vagtplan (void);
 #endif
