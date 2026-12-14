@@ -95,7 +95,7 @@ void vagtplanMenu(void) {
         printf("5. Rediger vagter\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
-        if (laes_tal(&valg, 0, 4) == 0) {
+        if (laes_tal(&valg, 0, 5) == 0) {
             return;
         }
 
