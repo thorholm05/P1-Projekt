@@ -185,7 +185,7 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
         return 0;
     }
 
-    // Næste fridøgn maa ikke allerede vaere forfaldent.
+    // Næste fridøgn må ikke allerede være forfaldent.
     if (difftime(uge_slut, sidste_fridoegn) > 7 * 24 * 3600) {
         return 0;
     }

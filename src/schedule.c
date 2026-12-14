@@ -531,7 +531,7 @@ void tildel_vagt(void) {
         return;
     }
 
-    // Kontrollerer alle constraints, også paa tværs af uger.
+    // Kontrollerer alle constraints, også på tværs af uger.
     if (kan_tildeles(m, vagter[vagt_index], vagter, antal_vagter,
                      tidligere_vagter, antal_tidligere, historik_fundet) == 0) {
         printf("Medarbejderen kan ikke tildeles vagten.\n");

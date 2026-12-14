@@ -192,14 +192,14 @@ int indlaes_vagter(vagt_t vagter[], int max_antal) {
     return antal;
 }
 
-// Finder ISO-uge og ugeaar ud fra en normaliseret struct tm.
+// Finder ISO-uge og ugeår ud fra en normaliseret struct tm.
 int vagtplan_uge(struct tm dato, int *aar, int *uge) {
     dato.tm_isdst = -1;
     if (mktime(&dato) == (time_t)-1) {
         return 0;
     }
 
-    // Torsdagen bestemmer ugeaaret, ogsaa ved aarskifte.
+    // Torsdagen bestemmer ugeåret, også ved årsskifte.
     dato.tm_mday += 3 - (dato.tm_wday + 6) % 7;
     dato.tm_isdst = -1;
     if (mktime(&dato) == (time_t)-1) {
@@ -220,7 +220,7 @@ FILE *aabn_gammel_vagtplan(int uge) {
     return fopen(filnavn, "r");
 }
 
-// Indlaeser den foregaaende uges vagter separat fra den aktuelle plan.
+// Indlæser den foregående uges vagter separat fra den aktuelle plan.
 // historik_fundet = 0 betyder, at tidligere fritid ikke kan dokumenteres.
 int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
                              vagt_t tidligere[], int max_antal,
@@ -235,7 +235,7 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
         return -1;
     }
 
-    // Programmet planlaegger en ISO-uge ad gangen.
+    // Programmet planlægger en ISO-uge ad gangen.
     for (int i = 1; i < antal_vagter; i++) {
         int vagt_aar, vagt_uge;
         if (!vagtplan_uge(vagter[i].start, &vagt_aar, &vagt_uge) ||
@@ -254,11 +254,9 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
     FILE *fil = aabn_gammel_vagtplan(uge);
     if (fil == NULL) {
         if (errno == ENOENT) {
-            printf("ADVARSEL: Vagtplan for %d uge %d mangler.\n", aar, uge);
-            printf("Hvile paa tvaers af uger kan ikke dokumenteres.\n");
             return 0;
         }
-        printf("Fejl ved aabning af tidligere vagtplan.\n");
+        printf("Fejl ved åbning af tidligere vagtplan.\n");
         return -1;
     }
 
@@ -286,8 +284,6 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
         if (vagt_aar != aar) {
             fclose(fil);
             if (antal == 0) {
-                printf("ADVARSEL: Vagtplan for %d uge %d mangler.\n", aar, uge);
-                printf("Den gemte vagtplan er fra et andet år.\n");
                 return 0;
             }
             printf("Fejl: Tidligere vagtplan indeholder flere ugeår.\n");
@@ -299,7 +295,7 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
 
     if (resultat != EOF || ferror(fil)) {
         fclose(fil);
-        printf("Fejl ved laesning af tidligere vagter.\n");
+        printf("Fejl ved læsning af tidligere vagter.\n");
         return -1;
     }
 
