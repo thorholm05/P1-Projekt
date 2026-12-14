@@ -153,8 +153,13 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
             time_t tidligste_fridoegn = fri_start + 11 * 3600;
 
             if (fundet == 0) {
-                // Det foerste fridoegn skal kunne afsluttes inden 7 doegn.
-                if (difftime(tidligste_fridoegn, foerste_start) > 6 * 24 * 3600) {
+                // Ved historik maa fridoegnet gerne krydse ugegraensen.
+                // Uden historik skal et helt fridoegn kunne ses i den aktuelle uge.
+                int frist = 6 * 24 * 3600;
+                if (historik_fundet == 1) {
+                    frist = 7 * 24 * 3600;
+                }
+                if (difftime(tidligste_fridoegn, foerste_start) > frist) {
                     return 0;
                 }
             } else if (difftime(tidligste_fridoegn, sidste_fridoegn) > 7 * 24 * 3600) {
