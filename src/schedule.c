@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -519,9 +520,18 @@ void tildel_vagt(void) {
         return;
     }
 
-    // Kontrollerer rolle, overlap og hviletid i constraints.c
-    if (kan_tildeles(m, vagter[vagt_index],
-                     vagter, antal_vagter) == 0) {
+    vagt_t tidligere_vagter[MAX_VAGTER];
+    int historik_fundet;
+    int antal_tidligere = indlaes_tidligere_vagter(vagter, antal_vagter,
+        tidligere_vagter, MAX_VAGTER, &historik_fundet);
+
+    if (antal_tidligere < 0) {
+        return;
+    }
+
+    // Kontrollerer alle constraints, ogsaa paa tvaers af uger.
+    if (kan_tildeles(m, vagter[vagt_index], vagter, antal_vagter,
+                     tidligere_vagter, antal_tidligere, historik_fundet) == 0) {
         printf("Medarbejderen kan ikke tildeles vagten.\n");
         return;
     }
@@ -718,78 +728,52 @@ void fratag_vagt(void) {
     }
 }
 
-void indtast_uge_nr (void) {
-    char fil [200];
-    int uge_nr;
-
-    printf("\nHvilket uge nummer skal vagtplanen gemmes under?\n");
-    printf("Indtast uge nummer: ");
-    scanf("%d", &uge_nr);
-
-
-    snprintf(fil, sizeof(fil),
-        "../src/vagtplaner/gammel_vagtplan_%d.txt",uge_nr);
-
-    rename("../src/vagtplaner/gammel_vagtplan.txt", fil);
-}
-
-void gem_gammel_vagtplan(void) {
-    FILE *vagter;
-    FILE *gammel_vagtplan;
-    char linje[1000];
-    int fejl = 0;
-
-    // Åbner den aktuelle vagtplan
-    vagter = fopen("../src/vagtplaner/vagter.txt", "r");
-
-    if (vagter == NULL) {
-        printf("\nKunne ikke finde vagtplanen.\n");
-        return;
+// Gemmer vagtplanen efter det aar og ISO-ugenummer, datoerne tilhoerer.
+int gem_gammel_vagtplan(void) {
+    vagt_t vagter[MAX_VAGTER];
+    int antal = indlaes_vagter(vagter, MAX_VAGTER);
+    if (antal <= 0) {
+        printf("Ingen vagtplan at gemme.\n");
+        return 0;
     }
 
-    // Åbner eller opretter filen til gamle vagtplaner
-    gammel_vagtplan = fopen(
-        "../src/vagtplaner/gammel_vagtplan.txt", "a");
-
-    if (gammel_vagtplan == NULL) {
-        printf("\nKunne ikke åbne gammel vagtplan.\n");
-        fclose(vagter);
-        return;
+    int aar, uge;
+    if (!vagtplan_uge(vagter[0].start, &aar, &uge)) {
+        return 0;
     }
 
-    // Kopierer den aktuelle vagtplan
-    while (fgets(linje, sizeof(linje), vagter) != NULL) {
-        if (fprintf(gammel_vagtplan, "%s", linje) < 0) {
-            fejl = 1;
-            break;
+    for (int i = 1; i < antal; i++) {
+        int vagt_aar, vagt_uge;
+        if (!vagtplan_uge(vagter[i].start, &vagt_aar, &vagt_uge) ||
+            vagt_aar != aar || vagt_uge != uge) {
+            printf("Vagtplanen skal omfatte én uge.\n");
+            return 0;
         }
     }
 
-    // Kontrollerer for læsefejl
-    if (ferror(vagter)) {
-        fejl = 1;
+    char filnavn[200];
+    snprintf(filnavn, sizeof(filnavn),
+             "../src/vagtplaner/gammel_vagtplan_%d_%02d.txt", aar, uge);
+
+    // Overskriver ikke en allerede gemt vagtplan.
+    FILE *fil = aabn_gammel_vagtplan(aar, uge);
+    if (fil != NULL) {
+        fclose(fil);
+        printf("Der findes allerede en vagtplan for %d uge %d.\n", aar, uge);
+        return 0;
+    }
+    if (errno != ENOENT) {
+        printf("Kunne ikke kontrollere den gamle vagtplan.\n");
+        return 0;
     }
 
-    // Lukker begge filer
-    fclose(vagter);
-
-    if (fclose(gammel_vagtplan) != 0) {
-        fejl = 1;
+    if (rename("../src/vagtplaner/vagter.txt", filnavn) != 0) {
+        printf("Vagtplanen kunne ikke gemmes.\n");
+        return 0;
     }
 
-    // Beholder den aktuelle vagtplan ved fejl
-    if (fejl) {
-        printf("\nFejl ved kopiering af vagtplanen.\n");
-        return;
-    }
-
-    // Sletter den aktuelle vagtplan
-    if (remove("../src/vagtplaner/vagter.txt") != 0) {
-        printf("\nVagtplanen er gemt, men kunne ikke slettes.\n");
-        return;
-    }
-    indtast_uge_nr();
-    printf("\nDen gamle vagtplan er nu gemt.\n");
+    printf("Vagtplanen for %d uge %d er gemt.\n", aar, uge);
+    return 1;
 }
 
 void onsker_du_at_gemme(void) {
@@ -815,8 +799,9 @@ void onsker_du_at_gemme(void) {
         }
         switch (valg) {
             case 1:
-                gem_gammel_vagtplan();
-                onsker_du_at_bruge_template();
+                if (gem_gammel_vagtplan() == 1) {
+                    onsker_du_at_bruge_template();
+                }
                 valg = 0;
                 break;
 
@@ -843,17 +828,19 @@ void vis_gammel_vagtplan(void) {
     int tildelte = 0;
     int resultat;
     int valgt_uge_nr;
-    char fil_navn [200];
+    int valgt_aar;
 
-    printf("Hvilket uge nummer vil du gerne have vist?\n");
-    printf("Indtast uge nummer: ");
-    scanf("%d", &valgt_uge_nr);
+    printf("Indtast aarstal: ");
+    if (laes_tal(&valgt_aar, 1900, 9999) == 0) {
+        return;
+    }
 
-    snprintf(fil_navn, sizeof(fil_navn),
-     "../src/vagtplaner/gammel_vagtplan_%d.txt",valgt_uge_nr);
+    printf("Indtast ugenummer: ");
+    if (laes_tal(&valgt_uge_nr, 1, 53) == 0) {
+        return;
+    }
 
-
-    FILE *fil = fopen(fil_navn, "r");
+    FILE *fil = aabn_gammel_vagtplan(valgt_aar, valgt_uge_nr);
     if (fil == NULL) {
         printf("\nDer er ingen tilgængelig vagtplan.\n");
         return;

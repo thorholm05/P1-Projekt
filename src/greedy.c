@@ -22,11 +22,25 @@ void greedy_algoritme(void) {
     int antal_medarbejder = indlaes_medarbejdere(m_arr);
     // Her indlæser vi vores vagter ind i et array
     int antal_vagter = indlaes_vagter(v_arr, MAX_VAGTER);
+    if (antal_medarbejder < 0 || antal_vagter <= 0) {
+        return;
+    }
+
+    vagt_t tidligere_vagter[MAX_VAGTER];
+    int historik_fundet;
+    int antal_tidligere = indlaes_tidligere_vagter(v_arr, antal_vagter,
+        tidligere_vagter, MAX_VAGTER, &historik_fundet);
+
+    if (antal_tidligere < 0) {
+        return;
+    }
+
     // Tjek for hver medarbejder, om de kan tildeles vagten. Hvis ja, så tilføjes de til et array over kandidater
     for (int i = 0; i < antal_vagter; i++){
         index = 0;
         for (int j = 0; j < antal_medarbejder; j++){
-            if (kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter) == 1) {
+            if (kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter,
+                             tidligere_vagter, antal_tidligere, historik_fundet) == 1) {
                 kandidater[index] = m_arr[j];
                 index++;
             }
