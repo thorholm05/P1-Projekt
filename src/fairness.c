@@ -15,7 +15,7 @@ double relativ_afvigelse(medarbejder_t m) {
 }
 
 // Finder den største afvigelse blandt alle medarbejdere med minimax (nævnt i teori)
-double minimax(medarbejder_t medarbejdere[], int antal_medarbejdere) {
+double minimax(medarbejder_t medarbejdere[], int antal_medarbejdere, medarbejder_t* hoejest) {
 
     double max_afvigelse = 0;
 
@@ -34,6 +34,7 @@ double minimax(medarbejder_t medarbejdere[], int antal_medarbejdere) {
 
             // Opdaterer den største afvigelse
             max_afvigelse = afvigelse;
+            *hoejest = medarbejdere[i];
         }
     }
 
