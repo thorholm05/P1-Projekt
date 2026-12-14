@@ -1,7 +1,4 @@
 #include <stdio.h>
-#include "menu.h"
-#include <ctype.h>
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -11,78 +8,7 @@
 #include "constraints.h"
 
 
-// Kontrollerer formatet DD-MM-YYYY og at datoen findes.
-int laes_dato(int *dag, int *maaned, int *aar) {
-    char linje[11];
-    int d, m, a;
-    int resultat;
-    int dage_pr_maaned[] = {31, 28, 31, 30, 31, 30,
-                           31, 31, 30, 31, 30, 31};
-
-    while ((resultat = scanf("%10s", linje)) != EOF) {
-        if (ryd_input() == 1 && resultat == 1 && strlen(linje) == 10 &&
-            linje[2] == '-' && linje[5] == '-') {
-            int gyldigt = 1;
-
-            for (int i = 0; i < 10; i++) {
-                if (i != 2 && i != 5 &&
-                    !isdigit((unsigned char)linje[i])) {
-                    gyldigt = 0;
-                }
-            }
-
-            if (gyldigt == 1 &&
-                sscanf(linje, "%2d-%2d-%4d", &d, &m, &a) == 3 &&
-                a >= 1900 && m >= 1 && m <= 12) {
-
-                // Februar har 29 dage i skudår.
-                dage_pr_maaned[1] = 28;
-                if (a % 400 == 0 || (a % 4 == 0 && a % 100 != 0)) {
-                    dage_pr_maaned[1] = 29;
-                }
-
-                if (d >= 1 && d <= dage_pr_maaned[m - 1]) {
-                    *dag = d;
-                    *maaned = m;
-                    *aar = a;
-                    return 1;
-                }
-            }
-        }
-
-        printf("Ugyldig dato. Indtast dato (DD-MM-YYYY): ");
-    }
-
-    return 0;
-}
-
-// Kontrollerer formatet HH:MM og at tidspunktet findes.
-int laes_tid(int *time, int *minut) {
-    char linje[6];
-    int t, m;
-    int resultat;
-
-    while ((resultat = scanf("%5s", linje)) != EOF) {
-        if (ryd_input() == 1 && resultat == 1 && strlen(linje) == 5 && linje[2] == ':' &&
-            isdigit((unsigned char)linje[0]) &&
-            isdigit((unsigned char)linje[1]) &&
-            isdigit((unsigned char)linje[3]) &&
-            isdigit((unsigned char)linje[4]) &&
-            sscanf(linje, "%2d:%2d", &t, &m) == 2 &&
-            t >= 0 && t <= 23 && m >= 0 && m <= 59) {
-
-            *time = t;
-            *minut = m;
-            return 1;
-        }
-
-        printf("Ugyldigt tidspunkt. Indtast tid (HH:MM): ");
-    }
-
-    return 0;
-}
-
-// Sammenligner  fro to vagter
+// Sammenligner fra to vagter
 static int sammenlign_dato(const vagt_t *v1, const vagt_t *v2) {
     if (v1->start.tm_year != v2->start.tm_year)
         return v1->start.tm_year - v2->start.tm_year;
@@ -125,7 +51,21 @@ void information_om_vagter(void) {
     }
 
     // Indlæser alle vagter i et array
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
         if (antal >= 1000) {
             printf("\nFor mange vagter.\n");
             fclose(fil);
@@ -169,10 +109,6 @@ void information_om_vagter(void) {
                    v.slut.tm_mday, v.slut.tm_mon, v.slut.tm_year);
         }
 
-        if (v.minimumsalder == 18) {
-            printf("[18+] ");
-        }
-
         if (v.medarbejder_id == 0) {
             printf("LEDIG\n");
             ledige++;
@@ -203,7 +139,21 @@ void opret_vagt(void) {
 
     if (fil != NULL) {
 
-        while ((resultat = laes_vagt(fil, &v)) == 1) {
+        while ((resultat = fscanf(fil,
+                    "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                    &v.id,
+                    &v.start.tm_mday,
+                    &v.start.tm_mon,
+                    &v.start.tm_year,
+                    &v.start.tm_hour,
+                    &v.start.tm_min,
+                    &v.slut.tm_mday,
+                    &v.slut.tm_mon,
+                    &v.slut.tm_year,
+                    &v.slut.tm_hour,
+                    &v.slut.tm_min,
+                    v.rolle,
+                    &v.medarbejder_id)) == 13) {
 
             if (v.id > max_id) {
                 max_id = v.id;
@@ -229,31 +179,35 @@ void opret_vagt(void) {
 
     printf("Indtast startdato (DD-MM-YYYY): ");
 
-    if (laes_dato(&ny.start.tm_mday,
-                  &ny.start.tm_mon,
-                  &ny.start.tm_year) == 0) {
+    if (scanf("%d-%d-%d",
+              &ny.start.tm_mday,
+              &ny.start.tm_mon,
+              &ny.start.tm_year) != 3) {
         return;
     }
 
     printf("Indtast starttid (HH:MM): ");
 
-    if (laes_tid(&ny.start.tm_hour,
-                 &ny.start.tm_min) == 0) {
+    if (scanf("%d:%d",
+              &ny.start.tm_hour,
+              &ny.start.tm_min) != 2) {
         return;
     }
 
     printf("Indtast slutdato (DD-MM-YYYY): ");
 
-    if (laes_dato(&ny.slut.tm_mday,
-                  &ny.slut.tm_mon,
-                  &ny.slut.tm_year) == 0) {
+    if (scanf("%d-%d-%d",
+              &ny.slut.tm_mday,
+              &ny.slut.tm_mon,
+              &ny.slut.tm_year) != 3) {
         return;
     }
 
     printf("Indtast sluttid (HH:MM): ");
 
-    if (laes_tid(&ny.slut.tm_hour,
-                 &ny.slut.tm_min) == 0) {
+    if (scanf("%d:%d",
+              &ny.slut.tm_hour,
+              &ny.slut.tm_min) != 2) {
         return;
     }
 
@@ -286,7 +240,7 @@ void opret_vagt(void) {
         printf("4. Opvasker\n");
         printf("Indtast valg: ");
 
-        if (laes_tal(&rolle_valg, 1, 4) == 0) {
+        if (scanf("%d", &rolle_valg) != 1) {
             return;
         }
 
@@ -314,17 +268,6 @@ void opret_vagt(void) {
 
     } while (rolle_valg < 1 || rolle_valg > 4);
 
-    do {
-        printf("Minimumsalder (0 = ingen alderskrav, 18 = 18+): ");
-        if (laes_tal(&ny.minimumsalder, 0, 18) == 0) {
-            return;
-        }
-
-        if (ny.minimumsalder != 0 && ny.minimumsalder != 18) {
-            printf("Vælg enten 0 eller 18.\n");
-        }
-    } while (ny.minimumsalder != 0 && ny.minimumsalder != 18);
-
     // Vagten oprettes uden en medarbejder
     ny.medarbejder_id = 0;
 
@@ -348,7 +291,7 @@ void slet_vagt(void) {
 
     printf("Indtast ID på vagten, der skal slettes: ");
 
-    if (laes_tal(&id, 1, INT_MAX) == 0) {
+    if (scanf("%d", &id) != 1) {
         return;
     }
 
@@ -367,7 +310,21 @@ void slet_vagt(void) {
         return;
     }
 
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
 
         if (v.id == id) {
             fundet = 1;
@@ -375,7 +332,7 @@ void slet_vagt(void) {
 
             fprintf(temp,
                     "%d %02d-%02d-%04d %02d:%02d "
-                    "%02d-%02d-%04d %02d:%02d %s %d %d\n",
+                    "%02d-%02d-%04d %02d:%02d %s %d\n",
                     v.id,
                     v.start.tm_mday,
                     v.start.tm_mon,
@@ -388,8 +345,7 @@ void slet_vagt(void) {
                     v.slut.tm_hour,
                     v.slut.tm_min,
                     v.rolle,
-                    v.medarbejder_id,
-                    v.minimumsalder);
+                    v.medarbejder_id);
         }
     }
 
@@ -430,7 +386,7 @@ void slet_vagt(void) {
 }
 
 
-// Viser medarbejdere, der opfylder vagtens rolle- og alderskrav
+// Viser medarbejdere med den rolle, som vagten kræver
 static int vis_mulige_medarbejdere(int vagt_id) {
     vagt_t v = {0};
     medarbejder_t m;
@@ -444,7 +400,21 @@ static int vis_mulige_medarbejdere(int vagt_id) {
         return 0;
     }
 
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
         if (v.id == vagt_id) {
             fundet = 1;
             break;
@@ -473,16 +443,14 @@ static int vis_mulige_medarbejdere(int vagt_id) {
     }
 
     printf("\n======= MULIGE MEDARBEJDERE =======\n");
-    printf("Påkrævet rolle: %s\n", v.rolle);
-    printf("Minimumsalder: %d\n\n", v.minimumsalder);
+    printf("Påkrævet rolle: %s\n\n", v.rolle);
     printf("%-5s %-20s %-15s\n", "ID", "Navn", "Rolle");
 
     while ((resultat = fscanf(medarbejderfil,
                   "%d %49s %d %29s %d %d",
                   &m.id, m.navn, &m.alder, m.rolle,
                   &m.oenskedeTimer, &m.tildelteTimer)) == 6) {
-        if (m.id > 0 && korrekt_rolle(m, v) == 1 &&
-            korrekt_alder(m, v) == 1) {
+        if (m.id > 0 && strcmp(v.rolle, m.rolle) == 0) {
             printf("%-5d %-20s %-15s\n", m.id, m.navn, m.rolle);
             antal++;
         }
@@ -495,7 +463,7 @@ static int vis_mulige_medarbejdere(int vagt_id) {
     }
     printf("\nAntal mulige medarbejdere: %d\n", antal);
     if (antal == 0)
-        printf("Ingen medarbejdere opfylder rolle- og alderskravene.\n");
+        printf("Ingen medarbejdere har den rigtige rolle.\n");
     return antal;
 }
 
@@ -513,7 +481,7 @@ void tildel_vagt(void) {
 
     printf("Indtast vagtens ID: ");
 
-    if (laes_tal(&vagt_id, 1, INT_MAX) == 0) {
+    if (scanf("%d", &vagt_id) != 1) {
         return;
     }
 
@@ -523,7 +491,8 @@ void tildel_vagt(void) {
 
     printf("Indtast medarbejderens ID: ");
 
-    if (laes_tal(&medarbejder_id, 1, INT_MAX) == 0) {
+    if (scanf("%d", &medarbejder_id) != 1 ||
+        medarbejder_id <= 0) {
         return;
     }
 
@@ -585,7 +554,7 @@ void tildel_vagt(void) {
         return;
     }
 
-    // Kontrollerer rolle, alder, overlap og hviletid i constraints.c
+    // Kontrollerer rolle, overlap og hviletid i constraints.c
     if (kan_tildeles(m, vagter[vagt_index],
                      vagter, antal_vagter) == 0) {
         printf("Medarbejderen kan ikke tildeles vagten.\n");
@@ -607,7 +576,21 @@ void tildel_vagt(void) {
         return;
     }
 
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
 
         if (v.id == vagt_id) {
 
@@ -627,7 +610,7 @@ void tildel_vagt(void) {
 
         fprintf(temp,
                 "%d %02d-%02d-%04d %02d:%02d "
-                "%02d-%02d-%04d %02d:%02d %s %d %d\n",
+                "%02d-%02d-%04d %02d:%02d %s %d\n",
                 v.id,
                 v.start.tm_mday,
                 v.start.tm_mon,
@@ -640,8 +623,7 @@ void tildel_vagt(void) {
                 v.slut.tm_hour,
                 v.slut.tm_min,
                 v.rolle,
-                v.medarbejder_id,
-                v.minimumsalder);
+                v.medarbejder_id);
     }
 
     int fejl = resultat != EOF ||
@@ -691,7 +673,7 @@ void fratag_vagt(void) {
 
     printf("Indtast vagtens ID: ");
 
-    if (laes_tal(&id, 1, INT_MAX) == 0) {
+    if (scanf("%d", &id) != 1) {
         return;
     }
 
@@ -710,7 +692,21 @@ void fratag_vagt(void) {
         return;
     }
 
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
 
         if (v.id == id) {
 
@@ -731,7 +727,7 @@ void fratag_vagt(void) {
 
         fprintf(temp,
                 "%d %02d-%02d-%04d %02d:%02d "
-                "%02d-%02d-%04d %02d:%02d %s %d %d\n",
+                "%02d-%02d-%04d %02d:%02d %s %d\n",
                 v.id,
                 v.start.tm_mday,
                 v.start.tm_mon,
@@ -744,8 +740,7 @@ void fratag_vagt(void) {
                 v.slut.tm_hour,
                 v.slut.tm_min,
                 v.rolle,
-                v.medarbejder_id,
-                v.minimumsalder);
+                v.medarbejder_id);
     }
 
     int fejl = resultat != EOF ||
@@ -784,44 +779,77 @@ void fratag_vagt(void) {
     }
 }
 
-int indtast_uge_nr(void) {
+void indtast_uge_nr (void) {
+    char fil [200];
     int uge_nr;
 
-    printf("\nHvilket ugenummer skal vagtplanen gemmes under?\n");
-    printf("Indtast ugenummer: ");
+    printf("\nHvilket uge nummer skal vagtplanen gemmes under?\n");
+    printf("Indtast uge nummer: ");
+    scanf("%d", &uge_nr);
 
-    if (laes_tal(&uge_nr, 1, 53) == 0) {
-        return 0;
-    }
 
-    return uge_nr;
+    snprintf(fil, sizeof(fil),
+        "../src/vagtplaner/gammel_vagtplan_%d.txt",uge_nr);
+
+    rename("../src/vagtplaner/gammel_vagtplan.txt", fil);
 }
 
 void gem_gammel_vagtplan(void) {
-    char fil[200];
-    int uge_nr = indtast_uge_nr();
+    FILE *vagter;
+    FILE *gammel_vagtplan;
+    char linje[1000];
+    int fejl = 0;
 
-    if (uge_nr == 0) {
+    // Åbner den aktuelle vagtplan
+    vagter = fopen("../src/vagtplaner/vagter.txt", "r");
+
+    if (vagter == NULL) {
+        printf("\nKunne ikke finde vagtplanen.\n");
         return;
     }
 
-    snprintf(fil, sizeof(fil),
-             "../src/vagtplaner/gammel_vagtplan_%d.txt", uge_nr);
+    // Åbner eller opretter filen til gamle vagtplaner
+    gammel_vagtplan = fopen(
+        "../src/vagtplaner/gammel_vagtplan.txt", "a");
 
-    // Undgår at overskrive en tidligere vagtplan.
-    FILE *gammel = fopen(fil, "r");
-    if (gammel != NULL) {
-        fclose(gammel);
-        printf("Der findes allerede en vagtplan for denne uge.\n");
+    if (gammel_vagtplan == NULL) {
+        printf("\nKunne ikke åbne gammel vagtplan.\n");
+        fclose(vagter);
         return;
     }
 
-    // Flytter den aktuelle vagtplan til det valgte ugenummer.
-    if (rename("../src/vagtplaner/vagter.txt", fil) != 0) {
-        printf("Vagtplanen kunne ikke gemmes.\n");
+    // Kopierer den aktuelle vagtplan
+    while (fgets(linje, sizeof(linje), vagter) != NULL) {
+        if (fprintf(gammel_vagtplan, "%s", linje) < 0) {
+            fejl = 1;
+            break;
+        }
+    }
+
+    // Kontrollerer for læsefejl
+    if (ferror(vagter)) {
+        fejl = 1;
+    }
+
+    // Lukker begge filer
+    fclose(vagter);
+
+    if (fclose(gammel_vagtplan) != 0) {
+        fejl = 1;
+    }
+
+    // Beholder den aktuelle vagtplan ved fejl
+    if (fejl) {
+        printf("\nFejl ved kopiering af vagtplanen.\n");
         return;
     }
 
+    // Sletter den aktuelle vagtplan
+    if (remove("../src/vagtplaner/vagter.txt") != 0) {
+        printf("\nVagtplanen er gemt, men kunne ikke slettes.\n");
+        return;
+    }
+    indtast_uge_nr();
     printf("\nDen gamle vagtplan er nu gemt.\n");
 }
 
@@ -833,10 +861,18 @@ void onsker_du_at_gemme(void) {
         printf("\n ----- Ønsker du at gemme vagtplanen -----\n");
         printf("1. Ja, slet aktuel vagtplan og gem under 'gamle vagtplan'\n" );
         printf("2. Nej, beholde den aktuelle vagtplan\n");
-        printf("0. Tilbage\n");
         printf("Indtast valg: ");
-        if (laes_tal(&valg, 0, 2) == 0) {
-            return;
+        if (scanf("%d", &valg) != 1) {
+            int tegn;
+
+            while ((tegn = getchar()) != '\n' && tegn != EOF) {
+            }
+            if (tegn == EOF) {
+                return;
+            }
+            valg = -1;
+            printf("\nUgyldig indtastning.\n");
+            continue;
         }
         switch (valg) {
             case 1:
@@ -871,9 +907,7 @@ void vis_gammel_vagtplan(void) {
 
     printf("Hvilket uge nummer vil du gerne have vist?\n");
     printf("Indtast uge nummer: ");
-    if (laes_tal(&valgt_uge_nr, 1, 53) == 0) {
-        return;
-    }
+    scanf("%d", &valgt_uge_nr);
 
     snprintf(fil_navn, sizeof(fil_navn),
      "../src/vagtplaner/gammel_vagtplan_%d.txt",valgt_uge_nr);
@@ -886,19 +920,27 @@ void vis_gammel_vagtplan(void) {
     }
 
     // Indlæser alle vagter i et array
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
+    while ((resultat = fscanf(fil,
+                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
+                &v.id,
+                &v.start.tm_mday,
+                &v.start.tm_mon,
+                &v.start.tm_year,
+                &v.start.tm_hour,
+                &v.start.tm_min,
+                &v.slut.tm_mday,
+                &v.slut.tm_mon,
+                &v.slut.tm_year,
+                &v.slut.tm_hour,
+                &v.slut.tm_min,
+                v.rolle,
+                &v.medarbejder_id)) == 13) {
         if (antal >= 1000) {
             printf("\nFor mange vagter.\n");
-            fclose(fil);
+
             return;
         }
         vagter[antal++] = v;
-    }
-
-    if (resultat != EOF || ferror(fil)) {
-        printf("\nFejl ved læsning af vagtplanen.\n");
-        fclose(fil);
-        return;
     }
     fclose(fil);
 
@@ -927,10 +969,6 @@ void vis_gammel_vagtplan(void) {
                 printf("(%02d-%02d-%04d) ",
                        v.slut.tm_mday, v.slut.tm_mon, v.slut.tm_year);
                 }
-
-            if (v.minimumsalder == 18) {
-                printf("[18+] ");
-            }
 
             if (v.medarbejder_id == 0) {
                 printf("LEDIG\n");
