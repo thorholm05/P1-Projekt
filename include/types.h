@@ -9,6 +9,7 @@ typedef struct {
     char rolle[30];
     int oenskedeTimer;
     int tildelteTimer;
+    double afvigelse;
 } medarbejder_t;
 
 typedef struct {
