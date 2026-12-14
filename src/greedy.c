@@ -28,7 +28,7 @@ void greedy_algoritme(void) {
         // TODO: SØRG FOR AT VAGTPLANEN FAKTISK OPTIMERER GLOBALT (så den er greedy)
     }
 
-    FILE *fil = fopen("../src/vagter.txt", "w");
+    FILE *fil = fopen("../src/vagtplaner/vagter.txt", "w");
     if (fil == NULL) {
         printf("Filen kunne ikke åbnes.\n");
         return;
