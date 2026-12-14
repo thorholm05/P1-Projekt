@@ -63,7 +63,7 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 | `src/todo.c` | Noter om resterende udviklingsopgaver. |
 | `include/types.h` | Fælles structs for medarbejdere og vagter. |
 | Øvrige `.h`-filer i `include/` | Funktionsdeklarationer og konstanter for de tilsvarende moduler. |
-| `src/medarbejder.txt` | Gemte medarbejderoplysninger. |
+| `src/medarbejdere/medarbejder.txt` | Gemte medarbejderoplysninger. |
 | `src/vagtplaner/` | Mappe til aktuelle og tidligere vagtplaner (skal findes lokalt). |
 | `CMakeLists.txt` | Konfiguration af kompilering og projektstruktur. |
 | `README.md` | Beskrivelse af projektet og dets struktur. |
@@ -72,7 +72,7 @@ Ved tildeling af en vagt kontrolleres følgende krav i `constraints.c`:
 
 | Datafil | Indhold |
 | --- | --- |
-| `src/medarbejder.txt` | ID, navn, alder, rolle, ønskede timer og tildelte timer. |
+| `src/medarbejdere/medarbejder.txt` | ID, navn, alder, rolle, ønskede timer og tildelte timer. |
 | `src/vagtplaner/vagter.txt` | Aktuel vagtplan med vagt-ID, start- og sluttidspunkt, rolle, medarbejder-ID og minimumsalder. |
 | `src/vagtplaner/gammel_vagtplan_<ugenummer>.txt` | Arkiveret vagtplan for det valgte ugenummer. |
 
