@@ -254,6 +254,8 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
     FILE *fil = aabn_gammel_vagtplan(uge);
     if (fil == NULL) {
         if (errno == ENOENT) {
+            printf("Vagtplan for %d uge %d findes ikke.\n", aar, uge);
+            printf("Hviletid på tværs af uger kan ikke kontrolleres.\n");
             return 0;
         }
         printf("Fejl ved åbning af tidligere vagtplan.\n");
@@ -284,6 +286,8 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
         if (vagt_aar != aar) {
             fclose(fil);
             if (antal == 0) {
+                printf("Vagtplan for %d uge %d findes ikke.\n", aar, uge);
+                printf("Den gemte vagtplan er fra et andet år.\n");
                 return 0;
             }
             printf("Fejl: Tidligere vagtplan indeholder flere ugeår.\n");
