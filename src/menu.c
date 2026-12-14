@@ -23,13 +23,13 @@ int ryd_input(void) {
 
 // Læser et helt tal inden for det angivne interval.
 int laes_tal(int *tal, int min, int max) {
-    long long vaerdi;
+    int vaerdi;
     int resultat;
     int gyldigt;
 
     do {
         // Begrænser antal tegn, så meget store tal ikke giver overflow.
-        resultat = scanf("%11lld", &vaerdi);
+        resultat = scanf("%9d", &vaerdi);
 
         if (resultat == EOF) {
             return 0;
@@ -39,7 +39,7 @@ int laes_tal(int *tal, int min, int max) {
 
         if (resultat == 1 && gyldigt == 1 &&
             vaerdi >= min && vaerdi <= max) {
-            *tal = (int)vaerdi;
+            *tal = vaerdi;
             return 1;
         }
 
