@@ -110,6 +110,7 @@ void vagtplanMenu(void) {
 
             case 3:
                 onsker_du_at_bruge_template();
+                break;
 
             case 4:
                 // Algoritme til automatisk vagtplan
