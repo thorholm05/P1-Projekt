@@ -51,21 +51,7 @@ void information_om_vagter(void) {
     }
 
     // Indlæser alle vagter i et array
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
         if (antal >= 1000) {
             printf("\nFor mange vagter.\n");
             fclose(fil);
@@ -139,21 +125,7 @@ void opret_vagt(void) {
 
     if (fil != NULL) {
 
-        while ((resultat = fscanf(fil,
-                    "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                    &v.id,
-                    &v.start.tm_mday,
-                    &v.start.tm_mon,
-                    &v.start.tm_year,
-                    &v.start.tm_hour,
-                    &v.start.tm_min,
-                    &v.slut.tm_mday,
-                    &v.slut.tm_mon,
-                    &v.slut.tm_year,
-                    &v.slut.tm_hour,
-                    &v.slut.tm_min,
-                    v.rolle,
-                    &v.medarbejder_id)) == 13) {
+        while ((resultat = laes_vagt(fil, &v)) == 1) {
 
             if (v.id > max_id) {
                 max_id = v.id;
@@ -310,21 +282,7 @@ void slet_vagt(void) {
         return;
     }
 
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
 
         if (v.id == id) {
             fundet = 1;
@@ -332,7 +290,7 @@ void slet_vagt(void) {
 
             fprintf(temp,
                     "%d %02d-%02d-%04d %02d:%02d "
-                    "%02d-%02d-%04d %02d:%02d %s %d\n",
+                    "%02d-%02d-%04d %02d:%02d %s %d %d\n",
                     v.id,
                     v.start.tm_mday,
                     v.start.tm_mon,
@@ -345,7 +303,8 @@ void slet_vagt(void) {
                     v.slut.tm_hour,
                     v.slut.tm_min,
                     v.rolle,
-                    v.medarbejder_id);
+                    v.medarbejder_id,
+                v.minimumsalder);
         }
     }
 
@@ -400,21 +359,7 @@ static int vis_mulige_medarbejdere(int vagt_id) {
         return 0;
     }
 
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
         if (v.id == vagt_id) {
             fundet = 1;
             break;
@@ -576,21 +521,7 @@ void tildel_vagt(void) {
         return;
     }
 
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
 
         if (v.id == vagt_id) {
 
@@ -610,7 +541,7 @@ void tildel_vagt(void) {
 
         fprintf(temp,
                 "%d %02d-%02d-%04d %02d:%02d "
-                "%02d-%02d-%04d %02d:%02d %s %d\n",
+                "%02d-%02d-%04d %02d:%02d %s %d %d\n",
                 v.id,
                 v.start.tm_mday,
                 v.start.tm_mon,
@@ -623,7 +554,8 @@ void tildel_vagt(void) {
                 v.slut.tm_hour,
                 v.slut.tm_min,
                 v.rolle,
-                v.medarbejder_id);
+                v.medarbejder_id,
+                v.minimumsalder);
     }
 
     int fejl = resultat != EOF ||
@@ -692,21 +624,7 @@ void fratag_vagt(void) {
         return;
     }
 
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
 
         if (v.id == id) {
 
@@ -727,7 +645,7 @@ void fratag_vagt(void) {
 
         fprintf(temp,
                 "%d %02d-%02d-%04d %02d:%02d "
-                "%02d-%02d-%04d %02d:%02d %s %d\n",
+                "%02d-%02d-%04d %02d:%02d %s %d %d\n",
                 v.id,
                 v.start.tm_mday,
                 v.start.tm_mon,
@@ -740,7 +658,8 @@ void fratag_vagt(void) {
                 v.slut.tm_hour,
                 v.slut.tm_min,
                 v.rolle,
-                v.medarbejder_id);
+                v.medarbejder_id,
+                v.minimumsalder);
     }
 
     int fejl = resultat != EOF ||
@@ -920,21 +839,7 @@ void vis_gammel_vagtplan(void) {
     }
 
     // Indlæser alle vagter i et array
-    while ((resultat = fscanf(fil,
-                "%d %d-%d-%d %d:%d %d-%d-%d %d:%d %29s %d",
-                &v.id,
-                &v.start.tm_mday,
-                &v.start.tm_mon,
-                &v.start.tm_year,
-                &v.start.tm_hour,
-                &v.start.tm_min,
-                &v.slut.tm_mday,
-                &v.slut.tm_mon,
-                &v.slut.tm_year,
-                &v.slut.tm_hour,
-                &v.slut.tm_min,
-                v.rolle,
-                &v.medarbejder_id)) == 13) {
+    while ((resultat = laes_vagt(fil, &v)) == 1) {
         if (antal >= 1000) {
             printf("\nFor mange vagter.\n");
 
