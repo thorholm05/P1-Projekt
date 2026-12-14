@@ -9,6 +9,7 @@
 void greedy_algoritme(void) {
     int resultat;
     int index = 0;
+    double afvigelse = 0;
     medarbejder_t m_arr[MAX_MEDARBEJDER];
     medarbejder_t kandidater[MAX_MEDARBEJDER];
     medarbejder_t udvalgt;
@@ -17,11 +18,10 @@ void greedy_algoritme(void) {
     //TODO: TildelteTimer for hver medarbejder skal nulstilles hver gang greedy skal køres, ellers bliver tildelte timer
     // fra sidste uge lagt oven i denne uges. Det kunne måske gøres i automatic_schedule.c inden greedy kaldes?
 
-    // Her indlæser vi vores medarbejdere ind i vores array af structs
+    // Her indlæser vi vores medarbejdere ind i vores array
     int antal_medarbejder = indlaes_medarbejdere(m_arr);
-    // Her indlæser vi vores vagter ind i et array af structs
+    // Her indlæser vi vores vagter ind i et array
     int antal_vagter = indlaes_vagter(v_arr, MAX_VAGTER);
-
     // Tjek for hver medarbejder, om de kan tildeles vagten. Hvis ja, så tilføjes de til et array over kandidater
     for (int i = 0; i < antal_vagter; i++){
         index = 0;
@@ -78,7 +78,7 @@ void greedy_algoritme(void) {
 
     // De opdaterede medarbejdere indsættes i vores txt fil
     FILE *m_fil = fopen("../src/medarbejder.txt", "w");
-    if (fil == NULL) {
+    if (m_fil == NULL) {
         printf("Filen kunne ikke åbnes.\n");
         return;
     }
@@ -92,6 +92,16 @@ void greedy_algoritme(void) {
                    m_arr[i].tildelteTimer);
     }
     fclose(m_fil);
-    return;
 
+
+    //TODO: Denne del bør ikke være i greedy, men i Local Search, da den først bør gemme afvigelsen
+    // når den endelige vagtplan er færdig.
+
+    //Afvigelserne for hver medarbejder udregnes
+    for (int i = 0; i < antal_medarbejder; i++) {
+        afvigelse = m_arr[i].oenskedeTimer - m_arr[i].tildelteTimer;
+        m_arr[i].afvigelse = afvigelse / m_arr[i].oenskedeTimer * 100;
+    }
+
+    return;
 }

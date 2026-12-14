@@ -46,3 +46,7 @@ double minimax(medarbejder_t medarbejdere[], int antal_medarbejdere, medarbejder
 // Funktionen gennemgår medarbejderne én ad gangen og gemmer
 // den største afvigelse, som i dette tilfælde er 40.
 // Local Search skal prøve at ændre vagtplanen så den største afvigelse bliver så lille som muligt.
+
+double prioriterings_funktion(medarbejder_t m) {
+
+}
