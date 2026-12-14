@@ -6,6 +6,7 @@
 #include "types.h"
 #include "schedule.h"
 #include "greedy.h"
+#include "template.h"
 // Fjerner resten af linjen efter scanf.
 // Returnerer 0, hvis der er ekstra tegn ud over mellemrum.
 int ryd_input(void) {
@@ -89,8 +90,9 @@ void vagtplanMenu(void) {
         printf("\n======Vagtplan======\n");
         printf("1. Se gammel vagtplan\n");
         printf("2. Se aktuel vagtplan\n");
-        printf("3. Opret automatisk vagtplan\n");
-        printf("4. Rediger vagter\n");
+        printf("3. Hent template\n");
+        printf("4. Opret automatisk vagtplan\n");
+        printf("5. Rediger vagter\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
         if (laes_tal(&valg, 0, 4) == 0) {
@@ -107,11 +109,14 @@ void vagtplanMenu(void) {
                 break;
 
             case 3:
+                onsker_du_at_bruge_template();
+
+            case 4:
                 // Algoritme til automatisk vagtplan
                 automatisk_vagtplan();
                 break;
 
-            case 4: {
+            case 5: {
                 int valg_rediger_vagt = -1;
 
                 do {

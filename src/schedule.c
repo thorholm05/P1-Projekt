@@ -6,6 +6,7 @@
 #include "types.h"
 #include "file_handler.h"
 #include "constraints.h"
+#include "template.h"
 
 
 // Sammenligner fra to vagter
@@ -796,6 +797,7 @@ void onsker_du_at_gemme(void) {
         switch (valg) {
             case 1:
                 gem_gammel_vagtplan();
+                onsker_du_at_bruge_template();
                 valg = 0;
                 break;
 
