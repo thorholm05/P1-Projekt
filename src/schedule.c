@@ -6,6 +6,7 @@
 #include "types.h"
 #include "file_handler.h"
 #include "constraints.h"
+#include "menu.h"
 #include "template.h"
 
 
@@ -240,6 +241,24 @@ void opret_vagt(void) {
         }
 
     } while (rolle_valg < 1 || rolle_valg > 4);
+
+    // Vælg om vagten kræver en medarbejder på mindst 18 år
+    int aldersvalg;
+
+    printf("\n======= Alderskrav =======\n");
+    printf("0. Intet alderskrav\n");
+    printf("1. Medarbejderen skal være 18+\n");
+    printf("Indtast valg: ");
+
+    if (laes_tal(&aldersvalg, 0, 1) == 0) {
+        return;
+    }
+
+    if (aldersvalg == 1) {
+        ny.minimumsalder = 18;
+    } else {
+        ny.minimumsalder = 0;
+    }
 
     // Vagten oprettes uden en medarbejder
     ny.medarbejder_id = 0;
