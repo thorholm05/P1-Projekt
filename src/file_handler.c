@@ -211,46 +211,13 @@ int vagtplan_uge(struct tm dato, int *aar, int *uge) {
     return 1;
 }
 
-// Aabner en gammel vagtplan. Understoetter ogsaa det gamle filnavn,
-// hvis datoerne faktisk passer til det oenskede aar og ugenummer.
-FILE *aabn_gammel_vagtplan(int aar, int uge) {
+// Åbner en gammel vagtplan ud fra ugenummeret.
+FILE *aabn_gammel_vagtplan(int uge) {
     char filnavn[200];
     snprintf(filnavn, sizeof(filnavn),
-             "../src/vagtplaner/gammel_vagtplan_%d_%02d.txt", aar, uge);
-    FILE *fil = fopen(filnavn, "r");
-
-    if (fil != NULL || errno != ENOENT) {
-        return fil;
-    }
-
-    snprintf(filnavn, sizeof(filnavn),
              "../src/vagtplaner/gammel_vagtplan_%d.txt", uge);
-    fil = fopen(filnavn, "r");
-    if (fil == NULL) {
-        return NULL;
-    }
 
-    vagt_t v = {0};
-    int fil_aar, fil_uge;
-    if (laes_vagt(fil, &v) != 1) {
-        fclose(fil);
-        errno = EINVAL;
-        return NULL;
-    }
-    v.start.tm_mon--;
-    v.start.tm_year -= 1900;
-    if (!vagtplan_uge(v.start, &fil_aar, &fil_uge)) {
-        fclose(fil);
-        errno = EINVAL;
-        return NULL;
-    }
-    if (fil_aar != aar || fil_uge != uge) {
-        fclose(fil);
-        errno = ENOENT;
-        return NULL;
-    }
-    rewind(fil);
-    return fil;
+    return fopen(filnavn, "r");
 }
 
 // Indlaeser den foregaaende uges vagter separat fra den aktuelle plan.
@@ -284,7 +251,7 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
         return -1;
     }
 
-    FILE *fil = aabn_gammel_vagtplan(aar, uge);
+    FILE *fil = aabn_gammel_vagtplan(uge);
     if (fil == NULL) {
         if (errno == ENOENT) {
             printf("ADVARSEL: Vagtplan for %d uge %d mangler.\n", aar, uge);
@@ -310,11 +277,23 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
         int vagt_aar, vagt_uge;
         if (antal >= max_antal ||
             !vagtplan_uge(v.start, &vagt_aar, &vagt_uge) ||
-            vagt_aar != aar || vagt_uge != uge) {
+            vagt_uge != uge) {
             fclose(fil);
             printf("Fejl i tidligere vagtplan.\n");
             return -1;
         }
+        // Filnavnet indeholder ikke årstal. Kontrollér derfor selve datoen.
+        if (vagt_aar != aar) {
+            fclose(fil);
+            if (antal == 0) {
+                printf("ADVARSEL: Vagtplan for %d uge %d mangler.\n", aar, uge);
+                printf("Den gemte vagtplan er fra et andet år.\n");
+                return 0;
+            }
+            printf("Fejl: Tidligere vagtplan indeholder flere ugeår.\n");
+            return -1;
+        }
+
         tidligere[antal++] = v;
     }
 

@@ -730,7 +730,7 @@ void fratag_vagt(void) {
     }
 }
 
-// Gemmer vagtplanen efter det aar og ISO-ugenummer, datoerne tilhoerer.
+// Gemmer vagtplanen efter det ISO-ugenummer, datoerne tilhører.
 int gem_gammel_vagtplan(void) {
     vagt_t vagter[MAX_VAGTER];
     int antal = indlaes_vagter(vagter, MAX_VAGTER);
@@ -755,13 +755,13 @@ int gem_gammel_vagtplan(void) {
 
     char filnavn[200];
     snprintf(filnavn, sizeof(filnavn),
-             "../src/vagtplaner/gammel_vagtplan_%d_%02d.txt", aar, uge);
+             "../src/vagtplaner/gammel_vagtplan_%d.txt", uge);
 
     // Overskriver ikke en allerede gemt vagtplan.
-    FILE *fil = aabn_gammel_vagtplan(aar, uge);
+    FILE *fil = aabn_gammel_vagtplan(uge);
     if (fil != NULL) {
         fclose(fil);
-        printf("Der findes allerede en vagtplan for %d uge %d.\n", aar, uge);
+        printf("Der findes allerede en vagtplan for uge %d.\n", uge);
         return 0;
     }
     if (errno != ENOENT) {
@@ -830,19 +830,13 @@ void vis_gammel_vagtplan(void) {
     int tildelte = 0;
     int resultat;
     int valgt_uge_nr;
-    int valgt_aar;
-
-    printf("Indtast aarstal: ");
-    if (laes_tal(&valgt_aar, 1900, 9999) == 0) {
-        return;
-    }
 
     printf("Indtast ugenummer: ");
     if (laes_tal(&valgt_uge_nr, 1, 53) == 0) {
         return;
     }
 
-    FILE *fil = aabn_gammel_vagtplan(valgt_aar, valgt_uge_nr);
+    FILE *fil = aabn_gammel_vagtplan(valgt_uge_nr);
     if (fil == NULL) {
         printf("\nDer er ingen tilgængelig vagtplan.\n");
         return;
