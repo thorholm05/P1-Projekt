@@ -22,6 +22,10 @@ void greedy_algoritme(void) {
     int antal_medarbejder = indlaes_medarbejdere(m_arr);
     // Her indlæser vi vores vagter ind i et array
     int antal_vagter = indlaes_vagter(v_arr, MAX_VAGTER);
+
+    // Tildelte vagter nulstilles
+    nulstil_tildelte_timer();
+
     // Tjek for hver medarbejder, om de kan tildeles vagten. Hvis ja, så tilføjes de til et array over kandidater
     for (int i = 0; i < antal_vagter; i++){
         index = 0;
@@ -32,7 +36,7 @@ void greedy_algoritme(void) {
             }
         }
         //Her findes kandidaten med den største afvigelse lige nu
-        minimax(kandidater, index, &udvalgt);
+        minimax_greedy(kandidater, index, &udvalgt);
 
         //Medarbejderens id tildeles til vagten
         v_arr[i].medarbejder_id = udvalgt.id;
@@ -82,13 +86,14 @@ void greedy_algoritme(void) {
         return;
     }
     for (int i = 0; i < antal_medarbejder; i++) {
-        fprintf(m_fil, "%d %s %d %s %d %d\n",
+        fprintf(m_fil, "%d %s %d %s %d %d %lf\n",
                    m_arr[i].id,
                    m_arr[i].navn,
                    m_arr[i].alder,
                    m_arr[i].rolle,
                    m_arr[i].oenskedeTimer,
-                   m_arr[i].tildelteTimer);
+                   m_arr[i].tildelteTimer,
+                   m_arr[i].afvigelse);
     }
     fclose(m_fil);
 
