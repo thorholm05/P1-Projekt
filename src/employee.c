@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <errno.h>
 #include "menu.h"
 #include <limits.h>
 #include <string.h>
@@ -373,7 +374,7 @@ void slet_medarbejder() {
 }
 
 
-void nulstil_tildelte_timer(void) {
+int nulstil_tildelte_timer(void) {
     medarbejder_t m;
     int resultat;
 
@@ -381,7 +382,7 @@ void nulstil_tildelte_timer(void) {
 
     if (medarbejder_file == NULL) {
         printf("Filen kunne ikke åbnes.\n");
-        return;
+        return 0;
     }
 
     FILE *temp = fopen("../src/temp_fil.txt", "w");
@@ -389,7 +390,7 @@ void nulstil_tildelte_timer(void) {
     if (temp == NULL) {
         printf("Den midlertidige fil kunne ikke åbnes.\n");
         fclose(medarbejder_file);
-        return;
+        return 0;
     }
 
     while ((resultat = fscanf(medarbejder_file,
@@ -428,15 +429,47 @@ void nulstil_tildelte_timer(void) {
     if (fejl) {
         remove("../src/temp_fil.txt");
         printf("Fejl ved filhåndtering.\n");
-        return;
+        return 0;
     }
 
-    if (rename("../src/temp_fil.txt",
-               "../src/medarbejder.txt") != 0) {
+    // Beholder originalen som backup, mens den nye fil sættes på plads.
+    // Dette virker også på Windows, hvor rename ikke overskriver filer.
+    FILE *backup = fopen("../src/medarbejder_backup.txt", "r");
 
+    if (backup != NULL) {
+        fclose(backup);
+        remove("../src/temp_fil.txt");
+        printf("Der findes allerede en medarbejderbackup. Kontrollér filen.\n");
+        return 0;
+    }
+
+    if (errno != ENOENT) {
+        remove("../src/temp_fil.txt");
+        printf("Backupfilen kunne ikke kontrolleres.\n");
+        return 0;
+    }
+
+    if (rename("../src/medarbejder.txt",
+               "../src/medarbejder_backup.txt") != 0) {
+        remove("../src/temp_fil.txt");
+        printf("Medarbejderfilen kunne ikke sikkerhedskopieres.\n");
+        return 0;
+    }
+
+    if (rename("../src/temp_fil.txt", "../src/medarbejder.txt") != 0) {
+        if (rename("../src/medarbejder_backup.txt",
+                   "../src/medarbejder.txt") != 0) {
+            printf("Gendan medarbejder_backup.txt manuelt.\n");
+        }
         printf("Filen kunne ikke erstattes.\n");
-        return;
-               }
+        return 0;
+    }
+
+    if (remove("../src/medarbejder_backup.txt") != 0) {
+        printf("Backupfilen kunne ikke slettes.\n");
+        return 0;
+    }
 
     printf("Alle tildelte timer er nulstillet.\n");
+    return 1;
 }

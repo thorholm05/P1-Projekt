@@ -56,19 +56,23 @@ double prioriterings_funktion(medarbejder_t m) {
 }
 
 void minimax_greedy(medarbejder_t medarbejdere[], int antal_medarbejdere, medarbejder_t* hoejest) {
-    double max_prioritering = 0;
+    if (antal_medarbejdere <= 0) {
+        return;
+    }
 
-    for (int i = 0; i < antal_medarbejdere; i++) {
-        // Beregner prioriteringen af den nuværende medarbejder
+    // Starter med den første kandidat, også hvis prioriteten er negativ.
+    *hoejest = medarbejdere[0];
+    double max_prioritering = prioriterings_funktion(medarbejdere[0]);
+
+    for (int i = 1; i < antal_medarbejdere; i++) {
         double prioritering = prioriterings_funktion(medarbejdere[i]);
 
-        // Tjekker om prioriteringen er større end den nuværende største
-        if (prioritering > max_prioritering) {
-
-            // Opdaterer den største prioritering
+        // Ved samme prioritet vælges medarbejderen med det laveste ID.
+        if (prioritering > max_prioritering ||
+            (prioritering == max_prioritering &&
+             medarbejdere[i].id < hoejest->id)) {
             max_prioritering = prioritering;
             *hoejest = medarbejdere[i];
         }
     }
-    return;
 }
