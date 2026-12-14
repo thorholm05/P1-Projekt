@@ -19,6 +19,7 @@ typedef struct {
     char rolle[30];
     int minimumsalder;
     int medarbejder_id;
+    char medarbejder_navn;
 } vagt_t;
 
 #endif

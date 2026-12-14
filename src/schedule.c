@@ -47,6 +47,14 @@ void information_om_vagter(void) {
     int tildelte = 0;
     int resultat;
 
+    medarbejder_t m_arr[MAX_MEDARBEJDER];
+
+    int antal_medarbejdere = indlaes_medarbejdere(m_arr);
+
+    if (antal_medarbejdere < 0) {
+        return;
+    }
+
     FILE *fil = fopen("../src/vagtplaner/vagter.txt", "r");
     if (fil == NULL) {
         printf("\nDer er ingen tilgængelig vagtplan.\n");
@@ -102,7 +110,14 @@ void information_om_vagter(void) {
             printf("LEDIG\n");
             ledige++;
         } else {
-            printf("Medarbejder ID: %d\n", v.medarbejder_id);
+            for (int j = 0; j < antal_medarbejdere; j++) {
+                if (v.medarbejder_id == m_arr[j].id) {
+                    strcpy(&v.medarbejder_navn, m_arr[j].navn);
+
+                    break;
+                }
+            }
+            printf("Medarbejder ID: %d  Medarbejder Navn: %s\n", v.medarbejder_id, &v.medarbejder_navn);
             tildelte++;
         }
     }
@@ -114,8 +129,6 @@ void information_om_vagter(void) {
     onsker_du_at_gemme();
 }
 
-
-// Opretter en ny vagt
 void opret_vagt(void) {
     vagt_t ny = {0};
     vagt_t v = {0};
