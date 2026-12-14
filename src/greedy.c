@@ -127,7 +127,5 @@ void greedy_algoritme(void) {
     }
     fclose(m_fil);
 
-
-    // Afvigelsen fra sidste uge bevares, indtil Local Search er færdig.
     return;
 }
