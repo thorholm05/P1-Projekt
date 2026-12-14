@@ -180,25 +180,34 @@ void medarbejderMenu(void) {
         printf("1. Opret medarbejder\n");
         printf("2. Rediger medarbejder\n");
         printf("3. Information om medarbejdere\n");
+        printf("4. Nulstil tildelte timer\n");
         printf("0. Tilbage til hovedmenu\n");
         printf("Indtast valg: ");
-        if (laes_tal(&valg, 0, 3) == 0) {
+        if (laes_tal(&valg, 0, 4) == 0) {
             return;
         }
 
         switch (valg) {
             case 1:
                 indtast_info();
+
                 break;
 
             case 2:
                 rediger_medarbejder();
+
                 break;
 
             case 3:
                 information_om_medarbejdere();
 
                 break;
+
+            case 4:
+                nulstil_tildelte_timer();
+
+                break;
+
 
             case 0:
                 break;

@@ -1,5 +1,4 @@
 #include <math.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,13 +16,14 @@ void opret_medarbejder(medarbejder_t ny) {
         exit(EXIT_FAILURE);
     }
 
-    fprintf(medarbejder_file, "%d %s %d %s %d %d\n",
+    fprintf(medarbejder_file, "%d %s %d %s %d %d %.17g\n",
             ny.id,
             ny.navn,
             ny.alder,
             ny.rolle,
             ny.oenskedeTimer,
-            ny.tildelteTimer);
+            ny.tildelteTimer,
+            ny.afvigelse);
 
     fclose(medarbejder_file);
 }
@@ -68,23 +68,27 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     }
 
     medarbejder_t m;
-    //m er en midlertidig struct, der bruges til at indlæse én medarbejder ad gangen.
-    int antal = 0;
-    //antal holder styr på, hvor mange medarbejdere der er indlæst,
-    //og hvilken plads i arrayet den næste medarbejder skal gemmes på.
 
-    // Indlæser én medarbejder ad gangen fra filen, gør plads til 50 medarbejdere
+    int antal = 0;
+    // antal holder styr på, hvor mange medarbejdere der er indlæst,
+    // og hvilken plads i arrayet den næste medarbejder skal gemmes på.
+
     while (antal < MAX_MEDARBEJDER &&
-           fscanf(medarbejder_file, "%d %49s %d %29s %d %d",
-                  &m.id, m.navn, &m.alder, m.rolle,
-                  &m.oenskedeTimer, &m.tildelteTimer) == 6) {
+           fscanf(medarbejder_file, "%d %49s %d %29s %d %d %lf",
+                  &m.id,
+                  m.navn,
+                  &m.alder,
+                  m.rolle,
+                  &m.oenskedeTimer,
+                  &m.tildelteTimer,
+                  &m.afvigelse) == 7) {
 
         // Gemmer medarbejderen i arrayet
         medarbejdere[antal] = m;
 
         // Går videre til næste plads
         antal++;
-                  }
+    }
 
     fclose(medarbejder_file);
 
@@ -127,6 +131,7 @@ int laes_vagt(FILE *fil, vagt_t *v) {
 
     // Minimumsalderen er det sidste tal på linjen i det nye filformat.
     v->minimumsalder = 0;
+
     resultat = sscanf(linje + position, " %d %c",
                       &v->minimumsalder, &ekstra);
 
@@ -183,143 +188,5 @@ int indlaes_vagter(vagt_t vagter[], int max_antal) {
     }
 
     fclose(fil);
-    return antal;
-}
-
-
-// Finder ISO-uge og ugeaar ud fra en normaliseret struct tm.
-int vagtplan_uge(struct tm dato, int *aar, int *uge) {
-    dato.tm_isdst = -1;
-    if (mktime(&dato) == (time_t)-1) {
-        return 0;
-    }
-
-    // Torsdagen bestemmer ugeaaret, ogsaa ved aarskifte.
-    dato.tm_mday += 3 - (dato.tm_wday + 6) % 7;
-    dato.tm_isdst = -1;
-    if (mktime(&dato) == (time_t)-1) {
-        return 0;
-    }
-
-    *aar = dato.tm_year + 1900;
-    *uge = dato.tm_yday / 7 + 1;
-    return 1;
-}
-
-// Aabner en gammel vagtplan. Understoetter ogsaa det gamle filnavn,
-// hvis datoerne faktisk passer til det oenskede aar og ugenummer.
-FILE *aabn_gammel_vagtplan(int aar, int uge) {
-    char filnavn[200];
-    snprintf(filnavn, sizeof(filnavn),
-             "../src/vagtplaner/gammel_vagtplan_%d_%02d.txt", aar, uge);
-    FILE *fil = fopen(filnavn, "r");
-
-    if (fil != NULL || errno != ENOENT) {
-        return fil;
-    }
-
-    snprintf(filnavn, sizeof(filnavn),
-             "../src/vagtplaner/gammel_vagtplan_%d.txt", uge);
-    fil = fopen(filnavn, "r");
-    if (fil == NULL) {
-        return NULL;
-    }
-
-    vagt_t v = {0};
-    int fil_aar, fil_uge;
-    if (laes_vagt(fil, &v) != 1) {
-        fclose(fil);
-        errno = EINVAL;
-        return NULL;
-    }
-    v.start.tm_mon--;
-    v.start.tm_year -= 1900;
-    if (!vagtplan_uge(v.start, &fil_aar, &fil_uge)) {
-        fclose(fil);
-        errno = EINVAL;
-        return NULL;
-    }
-    if (fil_aar != aar || fil_uge != uge) {
-        fclose(fil);
-        errno = ENOENT;
-        return NULL;
-    }
-    rewind(fil);
-    return fil;
-}
-
-// Indlaeser den foregaaende uges vagter separat fra den aktuelle plan.
-// historik_fundet = 0 betyder, at tidligere fritid ikke kan dokumenteres.
-int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
-                             vagt_t tidligere[], int max_antal,
-                             int *historik_fundet) {
-    *historik_fundet = 0;
-    if (antal_vagter <= 0) {
-        return 0;
-    }
-
-    int aar, uge;
-    if (!vagtplan_uge(vagter[0].start, &aar, &uge)) {
-        return -1;
-    }
-
-    // Programmet planlaegger en ISO-uge ad gangen.
-    for (int i = 1; i < antal_vagter; i++) {
-        int vagt_aar, vagt_uge;
-        if (!vagtplan_uge(vagter[i].start, &vagt_aar, &vagt_uge) ||
-            vagt_aar != aar || vagt_uge != uge) {
-            printf("Den aktuelle vagtplan skal omfatte én uge.\n");
-            return -1;
-        }
-    }
-
-    struct tm sidste_uge = vagter[0].start;
-    sidste_uge.tm_mday -= 7;
-    if (!vagtplan_uge(sidste_uge, &aar, &uge)) {
-        return -1;
-    }
-
-    FILE *fil = aabn_gammel_vagtplan(aar, uge);
-    if (fil == NULL) {
-        if (errno == ENOENT) {
-            printf("ADVARSEL: Vagtplan for %d uge %d mangler.\n", aar, uge);
-            printf("Hvile paa tvaers af uger kan ikke dokumenteres.\n");
-            return 0;
-        }
-        printf("Fejl ved aabning af tidligere vagtplan.\n");
-        return -1;
-    }
-
-    vagt_t v = {0};
-    int antal = 0;
-    int resultat;
-
-    while ((resultat = laes_vagt(fil, &v)) == 1) {
-        v.start.tm_mon--;
-        v.start.tm_year -= 1900;
-        v.slut.tm_mon--;
-        v.slut.tm_year -= 1900;
-        v.start.tm_isdst = -1;
-        v.slut.tm_isdst = -1;
-
-        int vagt_aar, vagt_uge;
-        if (antal >= max_antal ||
-            !vagtplan_uge(v.start, &vagt_aar, &vagt_uge) ||
-            vagt_aar != aar || vagt_uge != uge) {
-            fclose(fil);
-            printf("Fejl i tidligere vagtplan.\n");
-            return -1;
-        }
-        tidligere[antal++] = v;
-    }
-
-    if (resultat != EOF || ferror(fil)) {
-        fclose(fil);
-        printf("Fejl ved laesning af tidligere vagter.\n");
-        return -1;
-    }
-
-    fclose(fil);
-    *historik_fundet = 1;
     return antal;
 }

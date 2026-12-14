@@ -5,7 +5,7 @@ void indtast_info(void);
 void rediger_medarbejder();
 void rediger_information();
 void slet_medarbejder();
-
-void information_om_medarbejdere(void);
+void nulstil_tildelte_timer ();
+void information_om_medarbejdere();
 
 #endif

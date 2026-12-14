@@ -413,9 +413,10 @@ static int vis_mulige_medarbejdere(int vagt_id) {
     printf("%-5s %-20s %-15s\n", "ID", "Navn", "Rolle");
 
     while ((resultat = fscanf(medarbejderfil,
-                  "%d %49s %d %29s %d %d",
+                  "%d %49s %d %29s %d %d %lf",
                   &m.id, m.navn, &m.alder, m.rolle,
-                  &m.oenskedeTimer, &m.tildelteTimer)) == 6) {
+                  &m.oenskedeTimer, &m.tildelteTimer,
+                  &m.afvigelse)) == 7) {
         if (m.id > 0 && strcmp(v.rolle, m.rolle) == 0) {
             printf("%-5d %-20s %-15s\n", m.id, m.navn, m.rolle);
             antal++;
@@ -472,13 +473,14 @@ void tildel_vagt(void) {
 
     // Undersøger om medarbejderen eksisterer
     while (fscanf(medarbejderfil,
-                  "%d %49s %d %29s %d %d",
+                  "%d %49s %d %29s %d %d %lf",
                   &m.id,
                   m.navn,
                   &m.alder,
                   m.rolle,
                   &m.oenskedeTimer,
-                  &m.tildelteTimer) == 6) {
+                  &m.tildelteTimer,
+                  &m.afvigelse) == 7) {
 
         if (m.id == medarbejder_id) {
             medarbejder_fundet = 1;
