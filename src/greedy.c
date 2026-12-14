@@ -32,7 +32,17 @@ void greedy_algoritme(void) {
             }
         }
         //Her findes kandidaten med den største afvigelse lige nu
-        minimax(kandidater, index, &udvalgt);
+        // Hvis ingen kandidater opfylder constraints, forbliver vagten ledig.
+        if (index == 0) {
+            v_arr[i].medarbejder_id = 0;
+            continue;
+        }
+
+        udvalgt = kandidater[0];
+        if (minimax(kandidater, index, &udvalgt) < 0) {
+            v_arr[i].medarbejder_id = 0;
+            continue;
+        }
 
         //Medarbejderens id tildeles til vagten
         v_arr[i].medarbejder_id = udvalgt.id;
