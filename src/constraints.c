@@ -61,9 +61,9 @@ int hviletid(vagt_t v1, vagt_t v2) {
     return 0;
 }
 
-// Kontrollerer fridoegn paa tvaers af uger.
-// Et fridoegn er 24 timer med 11 timers hvile umiddelbart inden.
-// Der maa hoejst gaa 7 doegn mellem begyndelserne af to fridoegn.
+// Tjekker for fridøgn på tværs af uger.
+// Et fridøgn er 24 timer med 11 timers hvile inden.
+// Der må højst gå 7 døgn mellem begyndelserne af to fridøgn.
 int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
                        vagt_t vagter[], int antal_vagter,
                        vagt_t tidligere[], int antal_tidligere,
@@ -84,7 +84,7 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
     mandag.tm_isdst = -1;
     time_t uge_slut = mktime(&mandag);
 
-    // Begynder i sidste uge, hvis historikken er tilgaengelig.
+    // Begynder i sidste uge, hvis historikken er tilgængelig.
     struct tm begyndelse = v.start;
     if (mktime(&begyndelse) == (time_t)-1) {
         return 0;
@@ -108,7 +108,7 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
     time_t sidste_fridoegn = fri_start;
     int fundet = 0;
 
-    // Finder de frie perioder i kronologisk raekkefoelge.
+    // Finder de frie perioder i rækkefølge.
     while (fri_start < uge_slut) {
         time_t naeste_start = uge_slut;
         time_t naeste_slut = uge_slut;
@@ -147,14 +147,14 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
             }
         }
 
-        // I et interval paa mindst 35 timer kan et fridoegn placeres
-        // efter de foerste 11 timers hvile.
+        // I et interval på mindst 35 timer kan et fridøgn placeres
+        // efter de første 11 timers hvile.
         if (difftime(naeste_start, fri_start) >= 35 * 3600) {
             time_t tidligste_fridoegn = fri_start + 11 * 3600;
 
             if (fundet == 0) {
-                // Ved historik maa fridoegnet gerne krydse ugegraensen.
-                // Uden historik skal et helt fridoegn kunne ses i den aktuelle uge.
+                // Ved historik må fridøgnet gerne krydse ugegrænsen.
+                // Uden historik skal et helt fridøgn kunne ses i den aktuelle uge.
                 int frist = 6 * 24 * 3600;
                 if (historik_fundet == 1) {
                     frist = 7 * 24 * 3600;
@@ -166,15 +166,15 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
                 return 0;
             }
 
-            // Vaelger den senest mulige placering i den frie periode.
-            // Laengere frihed kan rumme flere fridoegn.
+            // Vælger den senest mulige placering i den frie periode.
+            // Længere frihed kan rumme flere fridøgn.
             sidste_fridoegn = naeste_start - 24 * 3600;
             fundet = 1;
         } else if (fundet == 1 && naeste_start == uge_slut &&
                    difftime(uge_slut, fri_start) >= 11 * 3600 &&
                    difftime(fri_start + 11 * 3600, sidste_fridoegn) <= 7 * 24 * 3600) {
-            // Et fridoegn kan begynde sidst i ugen og slutte i naeste uge.
-            // Den resterende frihed skal kontrolleres, naar naeste uge planlaegges.
+            // Et fridøgn kan begynde sidst i ugen og slutte i næste uge.
+            // Den resterende frihed skal kontrolleres, når næste uge planlægges.
             return 1;
         }
 
@@ -185,7 +185,7 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
         return 0;
     }
 
-    // Naeste fridoegn maa ikke allerede vaere forfaldent.
+    // Næste fridøgn maa ikke allerede vaere forfaldent.
     if (difftime(uge_slut, sidste_fridoegn) > 7 * 24 * 3600) {
         return 0;
     }
@@ -226,7 +226,7 @@ int kan_tildeles(medarbejder_t m, vagt_t v,
             }
     }
 
-    // Kontrollerer ogsaa overlap og hviletid mod sidste uges vagter.
+    // Kontrollerer også overlap og hviletid mod sidste uges vagter.
     for (int i = 0; i < antal_tidligere; i++) {
         if (tidligere[i].medarbejder_id == m.id) {
             if (overlapper(tidligere[i], v) == 1 ||
