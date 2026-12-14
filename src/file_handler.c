@@ -16,13 +16,14 @@ void opret_medarbejder(medarbejder_t ny) {
         exit(EXIT_FAILURE);
     }
 
-    fprintf(medarbejder_file, "%d %s %d %s %d %d\n",
+    fprintf(medarbejder_file, "%d %s %d %s %d %d %.17g\n",
             ny.id,
             ny.navn,
             ny.alder,
             ny.rolle,
             ny.oenskedeTimer,
-            ny.tildelteTimer);
+            ny.tildelteTimer,
+            ny.afvigelse);
 
     fclose(medarbejder_file);
 }
@@ -67,23 +68,27 @@ int indlaes_medarbejdere(medarbejder_t medarbejdere[]) {
     }
 
     medarbejder_t m;
-    //m er en midlertidig struct, der bruges til at indlæse én medarbejder ad gangen.
-    int antal = 0;
-    //antal holder styr på, hvor mange medarbejdere der er indlæst,
-    //og hvilken plads i arrayet den næste medarbejder skal gemmes på.
 
-    // Indlæser én medarbejder ad gangen fra filen, gør plads til 50 medarbejdere
+    int antal = 0;
+    // antal holder styr på, hvor mange medarbejdere der er indlæst,
+    // og hvilken plads i arrayet den næste medarbejder skal gemmes på.
+
     while (antal < MAX_MEDARBEJDER &&
-           fscanf(medarbejder_file, "%d %49s %d %29s %d %d",
-                  &m.id, m.navn, &m.alder, m.rolle,
-                  &m.oenskedeTimer, &m.tildelteTimer) == 6) {
+           fscanf(medarbejder_file, "%d %49s %d %29s %d %d %lf",
+                  &m.id,
+                  m.navn,
+                  &m.alder,
+                  m.rolle,
+                  &m.oenskedeTimer,
+                  &m.tildelteTimer,
+                  &m.afvigelse) == 7) {
 
         // Gemmer medarbejderen i arrayet
         medarbejdere[antal] = m;
 
         // Går videre til næste plads
         antal++;
-                  }
+    }
 
     fclose(medarbejder_file);
 
@@ -126,6 +131,7 @@ int laes_vagt(FILE *fil, vagt_t *v) {
 
     // Minimumsalderen er det sidste tal på linjen i det nye filformat.
     v->minimumsalder = 0;
+
     resultat = sscanf(linje + position, " %d %c",
                       &v->minimumsalder, &ekstra);
 

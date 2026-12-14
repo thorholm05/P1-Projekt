@@ -64,13 +64,14 @@ void information_om_medarbejdere(void) {
 
     printf("\n======= Medarbejder =======\n");
 
-    while (fscanf(fil, "%d %49s %d %29s %d %d",
+    while (fscanf(fil, "%d %49s %d %29s %d %d %lf",
                   &m.id,
                   m.navn,
                   &m.alder,
                   m.rolle,
                   &m.oenskedeTimer,
-                  &m.tildelteTimer) == 6) {
+                  &m.tildelteTimer,
+                  &m.afvigelse) == 7) {
 
         printf("\nID: %d\n", m.id);
         printf("Navn: %s\n", m.navn);
@@ -78,6 +79,7 @@ void information_om_medarbejdere(void) {
         printf("Rolle: %s\n", m.rolle);
         printf("Ønskede timer: %d\n", m.oenskedeTimer);
         printf("Tildelte timer: %d\n", m.tildelteTimer);
+        printf("Afvigelse: %.2f\n", m.afvigelse);
         printf("\n==========================\n");
     }
 
@@ -95,18 +97,19 @@ void indtast_info(void) {
 
     if (fil != NULL) {
 
-        while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d",
+        while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d %lf",
                                   &m.id,
                                   m.navn,
                                   &m.alder,
                                   m.rolle,
                                   &m.oenskedeTimer,
-                                  &m.tildelteTimer)) == 6) {
+                                  &m.tildelteTimer,
+                                  &m.afvigelse)) == 7) {
 
             if (m.id > max_id) {
                 max_id = m.id;
             }
-                                  }
+        }
 
         if (resultat != EOF || ferror(fil)) {
             printf("Fejl i medarbejderfilen.\n");
@@ -131,7 +134,6 @@ void indtast_info(void) {
         return;
     }
 
-
     do {
         printf("\n======= Vælg rolle =======\n");
         printf("1. Rengøring\n");
@@ -139,6 +141,7 @@ void indtast_info(void) {
         printf("3. Tjener\n");
         printf("4. Opvasker\n");
         printf("Indtast valg: ");
+
         if (laes_tal(&rolle_valg, 1, 4) == 0) {
             return;
         }
@@ -168,11 +171,13 @@ void indtast_info(void) {
     } while (rolle_valg < 1 || rolle_valg > 4);
 
     printf("Indtast ønskede timer: ");
+
     if (laes_tal(&ny.oenskedeTimer, 0, 168) == 0) {
         return;
     }
 
     ny.tildelteTimer = 0;
+    ny.afvigelse = 0.0;
 
     opret_medarbejder(ny);
 
@@ -184,7 +189,6 @@ void rediger_information() {
     int id;
     int fundet = 0;
     int resultat;
-
 
     FILE *fil = fopen("../src/medarbejder.txt", "r");
 
@@ -210,18 +214,18 @@ void rediger_information() {
         return;
     }
 
-
-    while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d",
-                  &m.id,
-                  m.navn,
-                  &m.alder,
-                  m.rolle,
-                  &m.oenskedeTimer,
-                  &m.tildelteTimer)) == 6) {
-
+    while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d %lf",
+                              &m.id,
+                              m.navn,
+                              &m.alder,
+                              m.rolle,
+                              &m.oenskedeTimer,
+                              &m.tildelteTimer,
+                              &m.afvigelse)) == 7) {
 
         if (m.id == id) {
             fundet = 1;
+
             printf("\n ======== Medarbejder redigering ========\n");
             printf("\n Navn: %s ", m.navn);
             printf("\n Nuværende ønskede timer: %d",
@@ -239,21 +243,19 @@ void rediger_information() {
             }
         }
 
-
-        fprintf(temp, "%d %s %d %s %d %d\n",
+        fprintf(temp, "%d %s %d %s %d %d %.17g\n",
                 m.id,
                 m.navn,
                 m.alder,
                 m.rolle,
                 m.oenskedeTimer,
-                m.tildelteTimer);
+                m.tildelteTimer,
+                m.afvigelse);
     }
-
 
     int fejl = resultat != EOF ||
                ferror(fil) ||
                ferror(temp);
-
 
     fclose(fil);
 
@@ -270,12 +272,14 @@ void rediger_information() {
     if (fundet == 1) {
 
         if (remove("../src/medarbejder.txt") == 0 &&
-            rename("../src/midlertidig.txt", "../src/medarbejder.txt") == 0) {
+            rename("../src/midlertidig.txt",
+                   "../src/medarbejder.txt") == 0) {
 
             printf("\nMedarbejderen er opdateret.\n");
-            } else {
-                printf("Filen kunne ikke erstattes.\n");
-            }
+
+        } else {
+            printf("Filen kunne ikke erstattes.\n");
+        }
 
     } else {
         remove("../src/midlertidig.txt");
@@ -310,28 +314,33 @@ void slet_medarbejder() {
         return;
     }
 
-    while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d",
-                  &m.id,
-                  m.navn,
-                  &m.alder,
-                  m.rolle,
-                  &m.oenskedeTimer,
-                  &m.tildelteTimer)) == 6) {
+    while ((resultat = fscanf(fil, "%d %49s %d %29s %d %d %lf",
+                              &m.id,
+                              m.navn,
+                              &m.alder,
+                              m.rolle,
+                              &m.oenskedeTimer,
+                              &m.tildelteTimer,
+                              &m.afvigelse)) == 7) {
 
         if (m.id == id) {
             fundet = 1;
         } else {
-            fprintf(temp, "%d %s %d %s %d %d\n",
+
+            fprintf(temp, "%d %s %d %s %d %d %.17g\n",
                     m.id,
                     m.navn,
                     m.alder,
                     m.rolle,
                     m.oenskedeTimer,
-                    m.tildelteTimer);
+                    m.tildelteTimer,
+                    m.afvigelse);
         }
-                  }
+    }
 
-    int fejl = resultat != EOF || ferror(fil) || ferror(temp);
+    int fejl = resultat != EOF ||
+               ferror(fil) ||
+               ferror(temp);
 
     fclose(fil);
 
@@ -346,13 +355,16 @@ void slet_medarbejder() {
     }
 
     if (fundet == 1) {
+
         if (remove("../src/medarbejder.txt") == 0 &&
-            rename("../src/midlertidig.txt", "../src/medarbejder.txt") == 0) {
+            rename("../src/midlertidig.txt",
+                   "../src/medarbejder.txt") == 0) {
 
             printf("\nMedarbejderen er slettet.\n");
-            } else {
-                printf("Filen kunne ikke erstattes.\n");
-            }
+
+        } else {
+            printf("Filen kunne ikke erstattes.\n");
+        }
 
     } else {
         remove("../src/midlertidig.txt");
@@ -360,3 +372,71 @@ void slet_medarbejder() {
     }
 }
 
+
+void nulstil_tildelte_timer(void) {
+    medarbejder_t m;
+    int resultat;
+
+    FILE *medarbejder_file = fopen("../src/medarbejder.txt", "r");
+
+    if (medarbejder_file == NULL) {
+        printf("Filen kunne ikke åbnes.\n");
+        return;
+    }
+
+    FILE *temp = fopen("../src/temp_fil.txt", "w");
+
+    if (temp == NULL) {
+        printf("Den midlertidige fil kunne ikke åbnes.\n");
+        fclose(medarbejder_file);
+        return;
+    }
+
+    while ((resultat = fscanf(medarbejder_file,
+            "%d %49s %d %29s %d %d %lf",
+            &m.id,
+            m.navn,
+            &m.alder,
+            m.rolle,
+            &m.oenskedeTimer,
+            &m.tildelteTimer,
+            &m.afvigelse)) == 7) {
+
+        m.tildelteTimer = 0;
+
+        fprintf(temp, "%d %s %d %s %d %d %.17g\n",
+                m.id,
+                m.navn,
+                m.alder,
+                m.rolle,
+                m.oenskedeTimer,
+                m.tildelteTimer,
+                m.afvigelse);
+            }
+
+
+    int fejl = resultat != EOF ||
+               ferror(medarbejder_file) ||
+               ferror(temp);
+
+    fclose(medarbejder_file);
+
+    if (fclose(temp) != 0) {
+        fejl = 1;
+    }
+
+    if (fejl) {
+        remove("../src/temp_fil.txt");
+        printf("Fejl ved filhåndtering.\n");
+        return;
+    }
+
+    if (rename("../src/temp_fil.txt",
+               "../src/medarbejder.txt") != 0) {
+
+        printf("Filen kunne ikke erstattes.\n");
+        return;
+               }
+
+    printf("Alle tildelte timer er nulstillet.\n");
+}
