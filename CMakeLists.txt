@@ -17,6 +17,8 @@ add_executable(P1_Projekt
         src/automatic_schedule.c
         include/automatic_schedule.h
         src/todo.c
+        src/template.c
+        include/template.h
 )
 
 target_include_directories(P1_Projekt PRIVATE include)

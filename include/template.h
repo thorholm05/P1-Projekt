@@ -1,0 +1,4 @@
+#ifndef P1_PROJEKT_TEMPLATE_H
+#define P1_PROJEKT_TEMPLATE_H
+
+#endif
