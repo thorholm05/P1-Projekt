@@ -814,9 +814,7 @@ void onsker_du_at_gemme(void) {
         }
         switch (valg) {
             case 1:
-                if (gem_gammel_vagtplan() == 1) {
-                    onsker_du_at_bruge_template();
-                }
+                gem_gammel_vagtplan();
                 valg = 0;
                 break;
 
