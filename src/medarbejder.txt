@@ -13,4 +13,4 @@
 13 Tobias 28 Opvasker 31 0
 14 Celine 21 Tjener 31 0
 15 Lærke 22 Rengøring 23 0
-16 Laurits 34 Opvasker 34 0
+16 Laurits 34 Opvasker 30 0

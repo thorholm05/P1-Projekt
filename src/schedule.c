@@ -8,7 +8,7 @@
 #include "constraints.h"
 
 
-// Sammenligner  fro to vagter
+// Sammenligner fra to vagter
 static int sammenlign_dato(const vagt_t *v1, const vagt_t *v2) {
     if (v1->start.tm_year != v2->start.tm_year)
         return v1->start.tm_year - v2->start.tm_year;
