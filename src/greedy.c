@@ -57,7 +57,7 @@ void greedy_algoritme(void) {
     }
     for (int i = 0; i < antal_vagter; i++) {
         fprintf(fil, "%d %02d-%02d-%04d %02d:%02d "
-                "%02d-%02d-%04d %02d:%02d %s %d\n",
+                "%02d-%02d-%04d %02d:%02d %s %d %d\n",
                 v_arr[i].id,
                 v_arr[i].start.tm_mday,
                 v_arr[i].start.tm_mon + 1,
@@ -70,7 +70,8 @@ void greedy_algoritme(void) {
                 v_arr[i].slut.tm_hour,
                 v_arr[i].slut.tm_min,
                 v_arr[i].rolle,
-                v_arr[i].medarbejder_id);
+                v_arr[i].medarbejder_id,
+                v_arr[i].minimumsalder);
     }
 
     fclose(fil);
