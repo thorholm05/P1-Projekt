@@ -128,5 +128,4 @@ void greedy_algoritme(void) {
     fclose(m_fil);
 
     return;
-    //hasdhashahsdah
 }
