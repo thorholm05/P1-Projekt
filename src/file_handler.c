@@ -17,7 +17,7 @@ void opret_medarbejder(medarbejder_t ny) {
         exit(EXIT_FAILURE);
     }
 
-    fprintf(medarbejder_file, "%d %s %d %s %d %d %.17g\n",
+    fprintf(medarbejder_file, "%d %s %d %s %d %d %.2lf\n",
             ny.id,
             ny.navn,
             ny.alder,

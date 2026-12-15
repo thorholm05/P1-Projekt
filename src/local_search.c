@@ -226,7 +226,7 @@ void local_search_algoritme(void) {
     }
 
     for (int i = 0; i < antal_medarbejder; i++) {
-        fprintf(m_fil, "%d %s %d %s %d %d %.17g\n",
+        fprintf(m_fil, "%d %s %d %s %d %d %.2lf\n",
                 m_arr[i].id,
                 m_arr[i].navn,
                 m_arr[i].alder,

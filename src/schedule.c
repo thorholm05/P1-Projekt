@@ -852,7 +852,7 @@ int gem_gammel_vagtplan(void) {
     }
 
     for (int i = 0; i < antal_medarbejdere; i++) {
-        fprintf(temp, "%d %s %d %s %d %d %.17g\n",
+        fprintf(temp, "%d %s %d %s %d %d %.2lf\n",
                 medarbejdere[i].id,
                 medarbejdere[i].navn,
                 medarbejdere[i].alder,
