@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <float.h>
+#include <time.h>
 #include "local_search.h"
 #include "schedule.h"
 #include "employee.h"
@@ -7,11 +7,21 @@
 #include "constraints.h"
 #include "fairness.h"
 
+// Finder medarbejderens indeks ud fra ID.
+static int find_medarbejder_index(medarbejder_t m_arr[],
+                                  int antal_medarbejder, int id) {
+    for (int i = 0; i < antal_medarbejder; i++) {
+        if (m_arr[i].id == id) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
 void local_search_algoritme(void) {
-    int index = 0;
     medarbejder_t m_arr[MAX_MEDARBEJDER];
     vagt_t v_arr[MAX_VAGTER];
-    medarbejder_t kandidater[MAX_MEDARBEJDER];
 
     // Indlæser vagterne i et array
     int antal_vagter = indlaes_vagter(v_arr, MAX_VAGTER);
@@ -36,79 +46,118 @@ void local_search_algoritme(void) {
     if (antal_tidligere < 0) {
         return;
     }
-    //TODO: Lav et loop, som kører indtil der ikke længere kan laves en 'bedre' ændring.
-    // Find ud af hvilken medarbejder der er 'Best Neighbor', hvis den er bedre skal den udføre ændringen og køre næste iteration.
-    // Vi skal lave en funktion, som udregner en værdi som viser hvor fair vagtplanen er.
-    // Den værdi skal vi bruge til at bestemme om ændringen er bedre.
 
-    // Her starter hovedløkken for local search. For hver iteration skal
+    // Genberegner timerne, så de svarer til Greedys vagtplan.
+    for (int i = 0; i < antal_medarbejder; i++) {
+        m_arr[i].tildelteTimer = 0;
+    }
+
+    for (int i = 0; i < antal_vagter; i++) {
+        if (v_arr[i].medarbejder_id == 0) {
+            continue;
+        }
+
+        int index = find_medarbejder_index(
+            m_arr, antal_medarbejder, v_arr[i].medarbejder_id);
+
+        if (index == -1) {
+            printf("Medarbejderen blev ikke fundet.\n");
+            return;
+        }
+
+        time_t start = mktime(&v_arr[i].start);
+        time_t slut = mktime(&v_arr[i].slut);
+
+        if (start == (time_t)-1 || slut == (time_t)-1 || slut <= start) {
+            printf("Ugyldig vagtperiode.\n");
+            return;
+        }
+
+        m_arr[index].tildelteTimer += (int)(difftime(slut, start) / 3600);
+    }
+
     int changes_made = 0;
+    int antal_forbedringer = 0;
     double global_afvigelse = samlet_omkostning(m_arr, antal_medarbejder);
+    double start_omkostning = global_afvigelse;
+
+    // Fortsætter, indtil der ikke findes flere forbedringer.
     do {
         changes_made = 0;
+        double best_so_far = global_afvigelse;
+
+        int bedste_vagt = -1;
+        int bedste_medarbejder = -1;
+        int tidligere_medarbejder = -1;
+        int bedste_varighed = 0;
+
         for (int i = 0; i < antal_vagter; i++) {
-            //Constraints for alle medarbejdere pr. vagt
-            index = 0;
+            // Springer ledige vagter over.
+            if (v_arr[i].medarbejder_id == 0) {
+                continue;
+            }
+
+            // ID og indeks er ikke det samme.
+            int gammel_medarbejder = find_medarbejder_index(
+                m_arr, antal_medarbejder, v_arr[i].medarbejder_id);
+
+            if (gammel_medarbejder == -1) {
+                printf("Medarbejderen blev ikke fundet.\n");
+                return;
+            }
+
             time_t start = mktime(&v_arr[i].start);
             time_t slut = mktime(&v_arr[i].slut);
             int varighed = difftime(slut, start) / 3600;
-            double best_so_far = DBL_MAX;
-            int best_medarbejder_so_far = 0;
-            for (int j = 0; j < antal_medarbejder; j++){
+
+            for (int j = 0; j < antal_medarbejder; j++) {
+                // Springer den nuværende medarbejder over.
+                if (j == gammel_medarbejder) {
+                    continue;
+                }
+
                 if (m_arr[j].oenskedeTimer > 0 &&
                     kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter,
                                  tidligere_vagter, antal_tidligere,
                                  historik_fundet) == 1) {
-                    kandidater[index] = m_arr[j];
-                    index++;
 
-
-                    int ny_medarbejder = m_arr[j].id;
-                    int gammel_medarbejder = v_arr[i].medarbejder_id;
-
-                    // Her trækker vi vagtens varighed fra de tildelte timer for den gamle medarbejder
+                    // Flytter timerne midlertidigt.
                     m_arr[gammel_medarbejder].tildelteTimer -= varighed;
-                    //lav ændringen på vagt
-                    v_arr[i].medarbejder_id = ny_medarbejder;
-                    // Her lægger vi vagtens varighed oven i tildelte timer for den nye medarbejder
-                    m_arr[ny_medarbejder].tildelteTimer += varighed;
+                    m_arr[j].tildelteTimer += varighed;
 
-                    double lokal_omkostning = samlet_omkostning(m_arr, antal_medarbejder);
-                    if (lokal_omkostning < best_so_far) {
+                    double lokal_omkostning =
+                        samlet_omkostning(m_arr, antal_medarbejder);
+
+                    if (lokal_omkostning < best_so_far - 0.00000001) {
                         best_so_far = lokal_omkostning;
-                        best_medarbejder_so_far = v_arr[i].medarbejder_id;
+                        bedste_vagt = i;
+                        bedste_medarbejder = j;
+                        tidligere_medarbejder = gammel_medarbejder;
+                        bedste_varighed = varighed;
                     }
 
-                    // Her trækker vi vagtens varighed fra de tildelte timer for den gamle medarbejder
-                    m_arr[ny_medarbejder].tildelteTimer -= varighed;
-                    //lav ændringen på vagt
-                    v_arr[i].medarbejder_id = gammel_medarbejder;
-                    // Her lægger vi vagtens varighed oven i tildelte timer for den nye medarbejder
+                    // Fortryder ændringen, før næste kandidat undersøges.
                     m_arr[gammel_medarbejder].tildelteTimer += varighed;
+                    m_arr[j].tildelteTimer -= varighed;
                 }
-
-            }
-            if (best_so_far < global_afvigelse) {
-                int ny_medarbejder = m_arr[best_medarbejder_so_far].id;
-                int gammel_medarbejder = v_arr[i].medarbejder_id;
-                //lav ændring
-                // Her trækker vi vagtens varighed fra de tildelte timer for den gamle medarbejder
-                m_arr[gammel_medarbejder].tildelteTimer -= varighed;
-                //lav ændringen på vagt
-                v_arr[i].medarbejder_id = ny_medarbejder;
-                // Her lægger vi vagtens varighed oven i tildelte timer for den nye medarbejder
-                m_arr[ny_medarbejder].tildelteTimer += varighed;
-                changes_made = 1;
-                global_afvigelse = best_so_far;
-                break;
             }
         }
-    }
-    while (changes_made != 0);
 
-    for (int i = 0; i < antal_medarbejder;i++) {
-        m_arr[i].afvigelse = relativ_afvigelse(m_arr[i]);
-    }
+        // Udfører Best Neighbor, efter at alle kandidater er undersøgt.
+        if (bedste_vagt != -1) {
+            m_arr[tidligere_medarbejder].tildelteTimer -= bedste_varighed;
+            m_arr[bedste_medarbejder].tildelteTimer += bedste_varighed;
+
+            v_arr[bedste_vagt].medarbejder_id =
+                m_arr[bedste_medarbejder].id;
+
+            global_afvigelse = best_so_far;
+            changes_made = 1;
+            antal_forbedringer++;
+        }
+    } while (changes_made != 0);
+
+    // Den historiske afvigelse bevares, indtil vagtplanen arkiveres.
 
     // De opdaterede vagter indsættes i vores txt fil.
     FILE *fil = fopen("../src/vagtplaner/vagter.txt", "w");
@@ -154,7 +203,7 @@ void local_search_algoritme(void) {
     }
 
     for (int i = 0; i < antal_medarbejder; i++) {
-        fprintf(m_fil, "%d %s %d %s %d %d %.2lf\n",
+        fprintf(m_fil, "%d %s %d %s %d %d %.17g\n",
                 m_arr[i].id,
                 m_arr[i].navn,
                 m_arr[i].alder,
@@ -171,4 +220,9 @@ void local_search_algoritme(void) {
         printf("Fejl ved lagring af medarbejdere.\n");
         return;
     }
+    printf("\n===== Local Search =====\n");
+    printf("Omkostning før: %.2f\n", start_omkostning);
+    printf("Omkostning efter: %.2f\n", global_afvigelse);
+    printf("Antal forbedringer: %d\n", antal_forbedringer);
+
 }
