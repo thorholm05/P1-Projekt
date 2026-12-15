@@ -2,7 +2,7 @@
 #include "fairness.h"
 #include "types.h"
 
-// Beregner medarbejderens afvigelse// Beregner medarbejderens kvadrerede omkostning
+// Beregner medarbejderens kvadrerede omkostning
 double kvadreret_afvigelse(medarbejder_t m) {
     if (m.oenskedeTimer <= 0) {
         return 0;
@@ -21,6 +21,7 @@ double relativ_afvigelse(medarbejder_t m) {
     }
 
     int afvigelse = abs(m.oenskedeTimer - m.tildelteTimer);
+    //abs() funktionen returnerer den absolutte (positive) værdi.
 
     return (double)afvigelse / m.oenskedeTimer * 100;
 }
