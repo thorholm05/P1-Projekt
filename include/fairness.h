@@ -9,4 +9,5 @@ double minimax(medarbejder_t medarbejdere[], int antal_medarbejdere, medarbejder
 double samlet_omkostning(medarbejder_t medarbejdere[], int antal_medarbejdere);
 double prioriterings_funktion(medarbejder_t m);
 void minimax_greedy(medarbejder_t medarbejdere[], int antal_medarbejdere, medarbejder_t* hoejest);
+double historisk_omkostning(medarbejder_t medarbejdere[], int antal_medarbejdere);
 #endif
