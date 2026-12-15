@@ -1,0 +1,36 @@
+name: macOS compatibility test
+on:
+  push:
+    branches: [macos-kompatibilitetstest]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Environment
+        run: |
+          sw_vers
+          clang --version
+          cmake --version
+      - name: Build with Apple Clang
+        run: |
+          cmake -S . -B cmake-build-debug -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug
+          cmake --build cmake-build-debug
+      - name: Test employee and shift file paths
+        working-directory: cmake-build-debug
+        run: |
+          printf '2\n3\n0\n0\n' | ./P1_Projekt | tee employees.log
+          printf '1\n2\n0\n0\n' | ./P1_Projekt | tee shifts.log
+          ! grep -Ei 'kunne ikke åbnes|fejl ved indlæsning' employees.log shifts.log
+          grep -q 'Programmet afsluttes' employees.log
+          grep -q 'Programmet afsluttes' shifts.log
+      - name: Test template creation and saving
+        working-directory: cmake-build-debug
+        run: |
+          printf '1\n3\n51\n0\n0\n' | ./P1_Projekt | tee template.log
+          grep -q 'Vagtplan for uge 51 er nu oprettet' template.log
+          test "$(wc -l < ../src/vagtplaner/vagter.txt | tr -d ' ')" = 63
+          printf '1\n2\n0\n0\n' | ./P1_Projekt | tee template-read.log
+          ! grep -Ei 'kunne ikke åbnes|fejl ved indlæsning' template-read.log
