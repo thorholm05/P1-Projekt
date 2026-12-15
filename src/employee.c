@@ -244,7 +244,7 @@ void rediger_information() {
             }
         }
 
-        fprintf(temp, "%d %s %d %s %d %d %.2lf\n",
+        fprintf(temp, "%d %s %d %s %d %d %.17g\n",
                 m.id,
                 m.navn,
                 m.alder,
@@ -328,7 +328,7 @@ void slet_medarbejder() {
             fundet = 1;
         } else {
 
-            fprintf(temp, "%d %s %d %s %d %d %.2lf\n",
+            fprintf(temp, "%d %s %d %s %d %d %.17g\n",
                     m.id,
                     m.navn,
                     m.alder,
@@ -405,7 +405,7 @@ int nulstil_tildelte_timer(void) {
 
         m.tildelteTimer = 0;
 
-        fprintf(temp, "%d %s %d %s %d %d %.2lf\n",
+        fprintf(temp, "%d %s %d %s %d %d %.17g\n",
                 m.id,
                 m.navn,
                 m.alder,
