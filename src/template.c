@@ -86,24 +86,24 @@ void onsker_du_at_bruge_template(void) {
 
 
 
-void fcopy(void) {
-        FILE *original = fopen("Tempplate.txt", "r");
-        FILE *kopi = fopen("vagter.txt", "w");
-
-        if (original == NULL || kopi == NULL) {
-            printf("Fejl ved åbning af fil.\n");
-            if (original != NULL) fclose(original);
-            if (kopi != NULL) fclose(kopi);
-            return;
-        }
-
-        int tegn;
-
-        while ((tegn = fgetc(original)) != EOF) {
-            fputc(tegn, kopi);
-        }
-
-        fclose(original);
-        fclose(kopi);
-}
+// void fcopy(void) {
+//         FILE *original = fopen("Tempplate.txt", "r");
+//         FILE *kopi = fopen("vagter.txt", "w");
+//
+//         if (original == NULL || kopi == NULL) {
+//             printf("Fejl ved åbning af fil.\n");
+//             if (original != NULL) fclose(original);
+//             if (kopi != NULL) fclose(kopi);
+//             return;
+//         }
+//
+//         int tegn;
+//
+//         while ((tegn = fgetc(original)) != EOF) {
+//             fputc(tegn, kopi);
+//         }
+//
+//         fclose(original);
+//         fclose(kopi);
+// }
 
