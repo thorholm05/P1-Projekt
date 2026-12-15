@@ -783,9 +783,125 @@ int gem_gammel_vagtplan(void) {
         return 0;
     }
 
+    // Beregner historikken ud fra den endelige vagtplan, ikke en mellemregning.
+    medarbejder_t medarbejdere[MAX_MEDARBEJDER];
+    int antal_medarbejdere = indlaes_medarbejdere(medarbejdere);
+    if (antal_medarbejdere < 0) {
+        return 0;
+    }
+
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        medarbejdere[i].tildelteTimer = 0;
+    }
+
+    for (int i = 0; i < antal; i++) {
+        if (vagter[i].medarbejder_id == 0) {
+            continue;
+        }
+
+        int index = -1;
+        for (int j = 0; j < antal_medarbejdere; j++) {
+            if (medarbejdere[j].id == vagter[i].medarbejder_id) {
+                index = j;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            printf("Vagtplanen indeholder et ukendt medarbejder-ID.\n");
+            return 0;
+        }
+
+        time_t start = mktime(&vagter[i].start);
+        time_t slut = mktime(&vagter[i].slut);
+        if (start == (time_t)-1 || slut == (time_t)-1 || slut <= start) {
+            printf("Ugyldig vagtperiode.\n");
+            return 0;
+        }
+
+        medarbejdere[index].tildelteTimer += (int)(difftime(slut, start) / 3600);
+    }
+
+    // Gemmer fortegnet afvigelse: negativ ved for få timer og positiv ved for mange.
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        if (medarbejdere[i].oenskedeTimer > 0) {
+            medarbejdere[i].afvigelse =
+                ((double)medarbejdere[i].tildelteTimer - medarbejdere[i].oenskedeTimer)
+                / medarbejdere[i].oenskedeTimer * 100;
+        } else {
+            medarbejdere[i].afvigelse = 0;
+        }
+    }
+
+    // Bruger en midlertidig fil og backup, så en fejl ikke overskriver historikken.
+    FILE *backup = fopen("../src/medarbejder_arkiv_backup.txt", "r");
+    if (backup != NULL) {
+        fclose(backup);
+        printf("Der findes allerede en medarbejderbackup. Kontrollér filen.\n");
+        return 0;
+    }
+    if (errno != ENOENT) {
+        printf("Backupfilen kunne ikke kontrolleres.\n");
+        return 0;
+    }
+
+    FILE *temp = fopen("../src/medarbejder_arkiv_temp.txt", "w");
+    if (temp == NULL) {
+        printf("Den midlertidige medarbejderfil kunne ikke åbnes.\n");
+        return 0;
+    }
+
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        fprintf(temp, "%d %s %d %s %d %d %.17g\n",
+                medarbejdere[i].id,
+                medarbejdere[i].navn,
+                medarbejdere[i].alder,
+                medarbejdere[i].rolle,
+                medarbejdere[i].oenskedeTimer,
+                medarbejdere[i].tildelteTimer,
+                medarbejdere[i].afvigelse);
+    }
+
+    int fejl = ferror(temp);
+    if (fclose(temp) != 0 || fejl != 0) {
+        remove("../src/medarbejder_arkiv_temp.txt");
+        printf("Fejl ved lagring af historik.\n");
+        return 0;
+    }
+
+    if (rename("../src/medarbejder.txt",
+               "../src/medarbejder_arkiv_backup.txt") != 0) {
+        remove("../src/medarbejder_arkiv_temp.txt");
+        printf("Medarbejderfilen kunne ikke sikkerhedskopieres.\n");
+        return 0;
+    }
+
     if (rename("../src/vagtplaner/vagter.txt", filnavn) != 0) {
+        if (rename("../src/medarbejder_arkiv_backup.txt",
+                   "../src/medarbejder.txt") != 0) {
+            printf("Medarbejderfilen skal gendannes fra backup.\n");
+        }
+        remove("../src/medarbejder_arkiv_temp.txt");
         printf("Vagtplanen kunne ikke gemmes.\n");
         return 0;
+    }
+
+    if (rename("../src/medarbejder_arkiv_temp.txt",
+               "../src/medarbejder.txt") != 0) {
+        if (rename(filnavn, "../src/vagtplaner/vagter.txt") != 0) {
+            printf("Vagtplanen kunne ikke gendannes automatisk.\n");
+        }
+        if (rename("../src/medarbejder_arkiv_backup.txt",
+                   "../src/medarbejder.txt") != 0) {
+            printf("Medarbejderfilen skal gendannes fra backup.\n");
+        }
+        remove("../src/medarbejder_arkiv_temp.txt");
+        printf("Historikken kunne ikke gemmes.\n");
+        return 0;
+    }
+
+    if (remove("../src/medarbejder_arkiv_backup.txt") != 0) {
+        printf("Den gamle medarbejderbackup kunne ikke fjernes.\n");
     }
 
     printf("Vagtplanen for %d uge %d er gemt.\n", aar, uge);
