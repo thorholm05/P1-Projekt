@@ -7,8 +7,14 @@ permissions:
 jobs:
   macos:
     runs-on: macos-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 18fe61104ff8e860c87d31f268fb97db369229a3
       - name: Environment
         run: |
           sw_vers
@@ -22,15 +28,29 @@ jobs:
         working-directory: cmake-build-debug
         run: |
           printf '2\n3\n0\n0\n' | ./P1_Projekt | tee employees.log
-          printf '1\n2\n0\n0\n' | ./P1_Projekt | tee shifts.log
-          ! grep -Ei 'kunne ikke åbnes|fejl ved indlæsning' employees.log shifts.log
+          grep -q 'Navn:' employees.log
+          grep -q 'Rengøring' employees.log
           grep -q 'Programmet afsluttes' employees.log
+          printf '1\n2\n2\n0\n0\n' | ./P1_Projekt | tee shifts.log
+          grep -q 'AKTUEL VAGTPLAN' shifts.log
+          grep -q 'Medarbejder Navn:' shifts.log
+          grep -q 'Antal vagter:' shifts.log
           grep -q 'Programmet afsluttes' shifts.log
+          if grep -Ei 'kunne ikke åbnes|fejl ved (indlæsning|læsning)|ingen tilgængelig vagtplan' employees.log shifts.log; then exit 1; fi
       - name: Test template creation and saving
         working-directory: cmake-build-debug
         run: |
           printf '1\n3\n51\n0\n0\n' | ./P1_Projekt | tee template.log
           grep -q 'Vagtplan for uge 51 er nu oprettet' template.log
-          test "$(wc -l < ../src/vagtplaner/vagter.txt | tr -d ' ')" = 63
-          printf '1\n2\n0\n0\n' | ./P1_Projekt | tee template-read.log
-          ! grep -Ei 'kunne ikke åbnes|fejl ved indlæsning' template-read.log
+          test "$(wc -l < ../src/vagtplaner/vagter.txt | tr -d '[:space:]')" = 63
+          printf '1\n2\n2\n0\n0\n' | ./P1_Projekt | tee template-read.log
+          grep -Eq 'Antal vagter: +63' template-read.log
+          grep -Eq 'Ledige vagter: +63' template-read.log
+          grep -q 'Programmet afsluttes' template-read.log
+          printf '1\n2\n1\n0\n0\n' | ./P1_Projekt | tee archive.log
+          test -f ../src/vagtplaner/gammel_vagtplan_51.txt
+          test ! -e ../src/vagtplaner/vagter.txt
+          grep -q 'Programmet afsluttes' archive.log
+          printf '1\n1\n51\n0\n0\n' | ./P1_Projekt | tee archive-read.log
+          grep -Eq 'Antal vagter: +63' archive-read.log
+          grep -q 'Programmet afsluttes' archive-read.log
