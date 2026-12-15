@@ -99,3 +99,30 @@ double samlet_omkostning(medarbejder_t medarbejdere[],
 
     return omkostning;
 }
+
+// Beregner omkostningen med afvigelsen fra sidste uge.
+double historisk_omkostning(medarbejder_t medarbejdere[],
+                            int antal_medarbejdere) {
+    double omkostning = 0;
+
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        medarbejder_t m = medarbejdere[i];
+
+        if (m.oenskedeTimer <= 0) {
+            continue;
+        }
+
+        // Omregner sidste uges procentvise afvigelse til timer.
+        double historisk_afvigelse =
+            m.afvigelse / 100.0 * m.oenskedeTimer;
+
+        // Samlet afvigelse for den aktuelle og foregående uge.
+        double afvigelse =
+            m.tildelteTimer - m.oenskedeTimer + historisk_afvigelse;
+
+        omkostning += afvigelse * afvigelse
+                      / m.oenskedeTimer * 100;
+    }
+
+    return omkostning;
+}
