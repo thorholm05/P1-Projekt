@@ -110,14 +110,15 @@ void information_om_vagter(void) {
             printf("LEDIG\n");
             ledige++;
         } else {
+            strcpy(v.medarbejder_navn, "Ukendt");
             for (int j = 0; j < antal_medarbejdere; j++) {
                 if (v.medarbejder_id == m_arr[j].id) {
-                    strcpy(&v.medarbejder_navn, m_arr[j].navn);
+                    strcpy(v.medarbejder_navn, m_arr[j].navn);
 
                     break;
                 }
             }
-            printf("Medarbejder ID: %d  Medarbejder Navn: %s\n", v.medarbejder_id, &v.medarbejder_navn);
+            printf("Medarbejder ID: %d  Medarbejder Navn: %s\n", v.medarbejder_id, v.medarbejder_navn);
             tildelte++;
         }
     }
