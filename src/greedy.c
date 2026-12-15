@@ -123,9 +123,7 @@ int greedy_algoritme(void) {
         printf("Fejl ved lagring af vagter.\n");
         return 0;
     }
-    for (int i = 0; i < antal_medarbejder;i++) {
-        m_arr[i].afvigelse = relativ_afvigelse(m_arr[i]);
-    }
+    // Bevarer sidste uges historiske afvigelse.
 
     // De opdaterede medarbejdere indsættes i vores txt fil.
     FILE *m_fil = fopen("../src/medarbejder.txt", "w");
@@ -136,7 +134,7 @@ int greedy_algoritme(void) {
     }
 
     for (int i = 0; i < antal_medarbejder; i++) {
-        fprintf(m_fil, "%d %s %d %s %d %d %.2lf\n",
+        fprintf(m_fil, "%d %s %d %s %d %d %.17g\n",
                 m_arr[i].id,
                 m_arr[i].navn,
                 m_arr[i].alder,
