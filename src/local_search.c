@@ -81,6 +81,10 @@ void local_search_algoritme(void) {
     double global_afvigelse = historisk_omkostning(m_arr, antal_medarbejder);
     double start_omkostning = global_afvigelse;
 
+    printf("\n===== Local Search =====\n");
+    printf("Starter optimering af vagtplanen.\n");
+    printf("Startomkostning: %.2f\n", start_omkostning);
+
     // Fortsætter, indtil der ikke findes flere forbedringer.
     do {
         changes_made = 0;
@@ -145,6 +149,25 @@ void local_search_algoritme(void) {
 
         // Udfører Best Neighbor, efter at alle kandidater er undersøgt.
         if (bedste_vagt != -1) {
+            // Viser kun den forbedring, der faktisk udføres.
+            printf("\nForbedring %d: Vagt %d (%s)\n",
+                   antal_forbedringer + 1, v_arr[bedste_vagt].id,
+                   v_arr[bedste_vagt].rolle);
+            printf("Flyttes fra %s (ID %d) til %s (ID %d)\n",
+                   m_arr[tidligere_medarbejder].navn,
+                   m_arr[tidligere_medarbejder].id,
+                   m_arr[bedste_medarbejder].navn,
+                   m_arr[bedste_medarbejder].id);
+            printf("Tildelte timer: %s %d -> %d, %s %d -> %d\n",
+                   m_arr[tidligere_medarbejder].navn,
+                   m_arr[tidligere_medarbejder].tildelteTimer,
+                   m_arr[tidligere_medarbejder].tildelteTimer - bedste_varighed,
+                   m_arr[bedste_medarbejder].navn,
+                   m_arr[bedste_medarbejder].tildelteTimer,
+                   m_arr[bedste_medarbejder].tildelteTimer + bedste_varighed);
+            printf("Omkostning: %.2f -> %.2f\n",
+                   global_afvigelse, best_so_far);
+
             m_arr[tidligere_medarbejder].tildelteTimer -= bedste_varighed;
             m_arr[bedste_medarbejder].tildelteTimer += bedste_varighed;
 
@@ -220,9 +243,20 @@ void local_search_algoritme(void) {
         printf("Fejl ved lagring af medarbejdere.\n");
         return;
     }
-    printf("\n===== Local Search =====\n");
+    printf("\n===== Resultat af Local Search =====\n");
+    if (antal_forbedringer == 0) {
+        printf("Ingen forbedrende vagtoverførsler fundet.\n");
+    } else {
+        printf("Ingen yderligere forbedrende vagtoverførsler fundet.\n");
+    }
     printf("Omkostning før: %.2f\n", start_omkostning);
     printf("Omkostning efter: %.2f\n", global_afvigelse);
     printf("Antal forbedringer: %d\n", antal_forbedringer);
+    if (start_omkostning > 0) {
+        printf("Reduktion i omkostning: %.2f %%\n",
+               (start_omkostning - global_afvigelse) / start_omkostning * 100);
+    } else {
+        printf("Startomkostningen er allerede 0.\n");
+    }
 
 }
