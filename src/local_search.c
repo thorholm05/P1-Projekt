@@ -78,7 +78,7 @@ void local_search_algoritme(void) {
 
     int changes_made = 0;
     int antal_forbedringer = 0;
-    double global_afvigelse = samlet_omkostning(m_arr, antal_medarbejder);
+    double global_afvigelse = historisk_omkostning(m_arr, antal_medarbejder);
     double start_omkostning = global_afvigelse;
 
     // Fortsætter, indtil der ikke findes flere forbedringer.
@@ -126,7 +126,7 @@ void local_search_algoritme(void) {
                     m_arr[j].tildelteTimer += varighed;
 
                     double lokal_omkostning =
-                        samlet_omkostning(m_arr, antal_medarbejder);
+                        historisk_omkostning(m_arr, antal_medarbejder);
 
                     if (lokal_omkostning < best_so_far - 0.00000001) {
                         best_so_far = lokal_omkostning;
