@@ -65,7 +65,7 @@ Hvis der ikke findes en egnet kandidat, forbliver vagten ledig. Greedy ændrer i
 
 [`local_search.c`](src/local_search.c) forbedrer den indledende vagtplan med Best Neighbor:
 
-1. Indlæser Greedys vagtplan og genberegner medarbejdernes tildelte timer.
+1. Indlæser Greedys vagtplan og medarbejdernes allerede gemte tildelte timer. Timetallene forudsættes at stemme overens med vagtplanen.
 2. Undersøger mulige overførsler af allerede tildelte vagter til andre medarbejdere, som ønsker timer og opfylder begrænsningerne.
 3. Flytter timerne midlertidigt, beregner omkostningen og fortryder prøveændringen.
 4. Gennemfører den overførsel, der giver den største reduktion i omkostningen.

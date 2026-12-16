@@ -34,7 +34,7 @@ void local_search_algoritme(void) {
         return;
     }
 
-    // Indlæser medarbejderne i et array
+    // Indlæser medarbejderne med de tildelte timer, som Greedy har gemt.
     int antal_medarbejder = indlaes_medarbejdere(m_arr);
 
     if (antal_medarbejder <= 0) {
@@ -59,35 +59,6 @@ void local_search_algoritme(void) {
                                   historik_fundet) == 0) {
         printf("Ugyldig vagtperiode i historikken.\n");
         return;
-    }
-
-    // Genberegner timerne, så de svarer til Greedys vagtplan.
-    for (int i = 0; i < antal_medarbejder; i++) {
-        m_arr[i].tildelteTimer = 0;
-    }
-
-    for (int i = 0; i < antal_vagter; i++) {
-        if (v_arr[i].medarbejder_id == 0) {
-            continue;
-        }
-
-        int index = find_medarbejder_index(
-            m_arr, antal_medarbejder, v_arr[i].medarbejder_id);
-
-        if (index == -1) {
-            printf("Medarbejderen blev ikke fundet.\n");
-            return;
-        }
-
-        time_t start = mktime(&v_arr[i].start);
-        time_t slut = mktime(&v_arr[i].slut);
-
-        if (start == (time_t)-1 || slut == (time_t)-1 || slut <= start) {
-            printf("Ugyldig vagtperiode.\n");
-            return;
-        }
-
-        m_arr[index].tildelteTimer += (int)(difftime(slut, start) / 3600);
     }
 
     // Gemmer startomkostningen, så resultatet senere kan sammenlignes

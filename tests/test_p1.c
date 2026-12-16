@@ -294,7 +294,10 @@ static int test_historikfil(void) {
 // Opretter isolerede testdata med to medarbejdere og tre vagter.
 // Parameteren bestemmer, om vagterne er ledige eller allerede tildelt.
 static int testdata_algoritmer(int tildelt) {
+    // Tildelte timer skal svare til vagterne, som hvis Greedy havde gemt dem.
     if (!skriv_testfil("../src/medarbejder.txt",
+                       tildelt ?
+                       "1 Anna 20 Kok 8 24 0\n2 Bo 20 Kok 16 0 0\n" :
                        "1 Anna 20 Kok 8 0 0\n2 Bo 20 Kok 16 0 0\n")) {
         return 0;
     }
