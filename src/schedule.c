@@ -273,6 +273,12 @@ void opret_vagt(void) {
         return;
     }
 
+    // Vagter skal have en varighed på et helt antal timer.
+    if ((long long)difftime(sluttid, starttid) % 3600 != 0) {
+        printf("Vagtens varighed skal være et helt antal timer.\n");
+        return;
+    }
+
     do {
         printf("\n======= Vælg rolle =======\n");
         printf("1. Rengøring\n");

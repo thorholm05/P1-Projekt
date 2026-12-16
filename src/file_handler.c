@@ -144,6 +144,26 @@ int laes_vagt(FILE *fil, vagt_t *v) {
         return 0;
     }
 
+    // Kontrollerer varigheden, også når vagter er indtastet direkte i tekstfilen.
+    // Kopierne omregnes til struct tm-format uden at ændre de indlæste datoer.
+    struct tm start_dato = v->start;
+    struct tm slut_dato = v->slut;
+    start_dato.tm_mon--;
+    start_dato.tm_year -= 1900;
+    start_dato.tm_isdst = -1;
+    slut_dato.tm_mon--;
+    slut_dato.tm_year -= 1900;
+    slut_dato.tm_isdst = -1;
+
+    time_t start = mktime(&start_dato);
+    time_t slut = mktime(&slut_dato);
+
+    if (start == (time_t)-1 || slut == (time_t)-1 || slut <= start ||
+        (long long)difftime(slut, start) % 3600 != 0) {
+        printf("Vagt %d har en ugyldig varighed. Brug hele timer.\n", v->id);
+        return 0;
+    }
+
     return 1;
 }
 
