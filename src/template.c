@@ -1,4 +1,7 @@
 #include <stdio.h>
+#include <errno.h>
+#include "menu.h"
+#include "schedule.h"
 #include "../include/template.h"
 #include <time.h>
 
@@ -30,8 +33,46 @@ void onsker_du_at_bruge_template(void) {
 
         printf("Hvilket ugenummer ønsker du at oprette en template for? ");
 
-        if (scanf("%d", &uge_nr) != 1 || uge_nr < 1 || uge_nr > 52) {
-            printf("Ugyldigt ugenummer.\n");
+        if (laes_tal(&uge_nr, 1, 52) == 0) {
+            return;
+        }
+
+        // Undersøger, om der allerede findes en aktuel vagtplan.
+        FILE *aktuel = fopen("../src/vagtplaner/vagter.txt", "r");
+
+        if (aktuel != NULL) {
+            int tegn = fgetc(aktuel);
+            int fejl = ferror(aktuel);
+            fclose(aktuel);
+
+            if (fejl) {
+                printf("Den aktuelle vagtplan kunne ikke læses.\n");
+                return;
+            }
+
+            // En tom fil kan bruges direkte, men en eksisterende plan
+            // skal arkiveres, før der oprettes en ny template.
+            if (tegn != EOF) {
+                int valg;
+
+                printf("\nDer findes allerede en aktuel vagtplan.\n");
+                printf("1. Gem den aktuelle vagtplan og opret ny template\n");
+                printf("0. Annuller\n");
+                printf("Indtast valg: ");
+
+                if (laes_tal(&valg, 0, 1) == 0 || valg == 0) {
+                    printf("Oprettelse af template annulleret.\n");
+                    return;
+                }
+
+                // Fortsætter kun, hvis arkiveringen lykkes.
+                if (gem_gammel_vagtplan() == 0) {
+                    printf("Der blev ikke oprettet en ny template.\n");
+                    return;
+                }
+            }
+        } else if (errno != ENOENT) {
+            printf("Den aktuelle vagtplan kunne ikke åbnes.\n");
             return;
         }
 
