@@ -130,6 +130,64 @@ void information_om_vagter(void) {
     onsker_du_at_gemme();
 }
 
+// Kontrollerer datoen, inden mktime kan normalisere den.
+static int gyldig_dato(int dag, int maaned, int aar) {
+    if (maaned < 1 || maaned > 12 || aar < 1 || aar > 9999) {
+        return 0;
+    }
+
+    int dage[] = {31, 28, 31, 30, 31, 30,
+                  31, 31, 30, 31, 30, 31};
+
+    // Februar har 29 dage i skudår.
+    if (aar % 400 == 0 ||
+        (aar % 4 == 0 && aar % 100 != 0)) {
+        dage[1] = 29;
+    }
+
+    return dag >= 1 && dag <= dage[maaned - 1];
+}
+
+// Kontrollerer, at klokkeslættet ligger mellem 00:00 og 23:59.
+static int gyldig_tid(int timer, int minutter) {
+    return timer >= 0 && timer <= 23 &&
+           minutter >= 0 && minutter <= 59;
+}
+
+// Indlæser og validerer en dato i kalenderformat.
+static int laes_dato(struct tm *dato) {
+    int resultat = scanf("%2d-%2d-%4d",
+                         &dato->tm_mday,
+                         &dato->tm_mon,
+                         &dato->tm_year);
+
+    if (resultat == EOF) {
+        return 0;
+    }
+
+    // Kontrollerer og fjerner resten af linjen, også ved ugyldigt input.
+    int gyldigt_input = ryd_input();
+
+    return resultat == 3 && gyldigt_input == 1 &&
+           gyldig_dato(dato->tm_mday, dato->tm_mon, dato->tm_year);
+}
+
+// Indlæser og validerer et klokkeslæt.
+static int laes_tid(struct tm *dato) {
+    int resultat = scanf("%2d:%2d",
+                         &dato->tm_hour,
+                         &dato->tm_min);
+
+    if (resultat == EOF) {
+        return 0;
+    }
+
+    int gyldigt_input = ryd_input();
+
+    return resultat == 2 && gyldigt_input == 1 &&
+           gyldig_tid(dato->tm_hour, dato->tm_min);
+}
+
 void opret_vagt(void) {
     vagt_t ny = {0};
     vagt_t v = {0};
@@ -168,35 +226,29 @@ void opret_vagt(void) {
 
     printf("Indtast startdato (DD-MM-YYYY): ");
 
-    if (scanf("%d-%d-%d",
-              &ny.start.tm_mday,
-              &ny.start.tm_mon,
-              &ny.start.tm_year) != 3) {
+    if (laes_dato(&ny.start) == 0) {
+        printf("Ugyldig startdato.\n");
         return;
     }
 
     printf("Indtast starttid (HH:MM): ");
 
-    if (scanf("%d:%d",
-              &ny.start.tm_hour,
-              &ny.start.tm_min) != 2) {
+    if (laes_tid(&ny.start) == 0) {
+        printf("Ugyldigt starttidspunkt.\n");
         return;
     }
 
     printf("Indtast slutdato (DD-MM-YYYY): ");
 
-    if (scanf("%d-%d-%d",
-              &ny.slut.tm_mday,
-              &ny.slut.tm_mon,
-              &ny.slut.tm_year) != 3) {
+    if (laes_dato(&ny.slut) == 0) {
+        printf("Ugyldig slutdato.\n");
         return;
     }
 
     printf("Indtast sluttid (HH:MM): ");
 
-    if (scanf("%d:%d",
-              &ny.slut.tm_hour,
-              &ny.slut.tm_min) != 2) {
+    if (laes_tid(&ny.slut) == 0) {
+        printf("Ugyldigt sluttidspunkt.\n");
         return;
     }
 
@@ -229,7 +281,7 @@ void opret_vagt(void) {
         printf("4. Opvasker\n");
         printf("Indtast valg: ");
 
-        if (scanf("%d", &rolle_valg) != 1) {
+        if (laes_tal(&rolle_valg, 1, 4) == 0) {
             return;
         }
 
