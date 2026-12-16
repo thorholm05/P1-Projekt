@@ -288,6 +288,118 @@ void opret_vagt(void) {
 }
 
 
+// Genberegner medarbejdernes timer ud fra den aktuelle vagtplan.
+// Den historiske afvigelse ændres først, når vagtplanen arkiveres.
+static int opdater_tildelte_timer(void) {
+    vagt_t vagter[MAX_VAGTER];
+    int antal_vagter = indlaes_vagter(vagter, MAX_VAGTER);
+
+    if (antal_vagter < 0) {
+        return 0;
+    }
+
+    medarbejder_t medarbejdere[MAX_MEDARBEJDER];
+    int antal_medarbejdere = indlaes_medarbejdere(medarbejdere);
+
+    if (antal_medarbejdere < 0) {
+        return 0;
+    }
+
+    // Starter fra 0, så timerne ikke tælles flere gange.
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        medarbejdere[i].tildelteTimer = 0;
+    }
+
+    for (int i = 0; i < antal_vagter; i++) {
+        if (vagter[i].medarbejder_id == 0) {
+            continue;
+        }
+
+        int index = -1;
+        for (int j = 0; j < antal_medarbejdere; j++) {
+            if (medarbejdere[j].id == vagter[i].medarbejder_id) {
+                index = j;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            printf("Vagtplanen indeholder et ukendt medarbejder-ID.\n");
+            return 0;
+        }
+
+        time_t start = mktime(&vagter[i].start);
+        time_t slut = mktime(&vagter[i].slut);
+
+        if (start == (time_t)-1 || slut == (time_t)-1 || slut <= start) {
+            printf("Ugyldig vagtperiode.\n");
+            return 0;
+        }
+
+        medarbejdere[index].tildelteTimer +=
+            (int)(difftime(slut, start) / 3600);
+    }
+
+    // Skriver først til en midlertidig fil for at bevare originalen ved fejl.
+    FILE *backup = fopen("../src/medarbejder_backup.txt", "r");
+    if (backup != NULL) {
+        fclose(backup);
+        printf("Der findes allerede en medarbejderbackup. Kontrollér filen.\n");
+        return 0;
+    }
+
+    if (errno != ENOENT) {
+        printf("Backupfilen kunne ikke kontrolleres.\n");
+        return 0;
+    }
+
+    FILE *temp = fopen("../src/medarbejder_timer_temp.txt", "w");
+    if (temp == NULL) {
+        printf("Den midlertidige medarbejderfil kunne ikke åbnes.\n");
+        return 0;
+    }
+
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        fprintf(temp, "%d %s %d %s %d %d %.2lf\n",
+                medarbejdere[i].id,
+                medarbejdere[i].navn,
+                medarbejdere[i].alder,
+                medarbejdere[i].rolle,
+                medarbejdere[i].oenskedeTimer,
+                medarbejdere[i].tildelteTimer,
+                medarbejdere[i].afvigelse);
+    }
+
+    int fejl = ferror(temp);
+    if (fclose(temp) != 0 || fejl != 0) {
+        remove("../src/medarbejder_timer_temp.txt");
+        return 0;
+    }
+
+    // Beholder originalen som backup, også på Windows.
+    if (rename("../src/medarbejder.txt",
+               "../src/medarbejder_backup.txt") != 0) {
+        remove("../src/medarbejder_timer_temp.txt");
+        return 0;
+    }
+
+    if (rename("../src/medarbejder_timer_temp.txt",
+               "../src/medarbejder.txt") != 0) {
+        if (rename("../src/medarbejder_backup.txt",
+                   "../src/medarbejder.txt") != 0) {
+            printf("Gendan medarbejder_backup.txt manuelt.\n");
+        }
+        remove("../src/medarbejder_timer_temp.txt");
+        return 0;
+    }
+
+    if (remove("../src/medarbejder_backup.txt") != 0) {
+        printf("Den gamle medarbejderbackup kunne ikke fjernes.\n");
+    }
+
+    return 1;
+}
+
 // Sletter en eksisterende vagt
 void slet_vagt(void) {
     vagt_t v = {0};
@@ -366,6 +478,11 @@ void slet_vagt(void) {
                    "../src/vagtplaner/vagter.txt") == 0) {
 
             printf("\nVagten er slettet.\n");
+
+            if (opdater_tildelte_timer() == 0) {
+                printf("Vagtplanen er ændret, men medarbejdernes timer kunne ikke opdateres.\n");
+                return;
+            }
 
             information_om_vagter();
 
@@ -628,6 +745,11 @@ void tildel_vagt(void) {
 
             printf("\nVagten er tildelt %s.\n", m.navn);
 
+            if (opdater_tildelte_timer() == 0) {
+                printf("Vagtplanen er ændret, men medarbejdernes timer kunne ikke opdateres.\n");
+                return;
+            }
+
             information_om_vagter();
 
         } else {
@@ -731,6 +853,11 @@ void fratag_vagt(void) {
                    "../src/vagtplaner/vagter.txt") == 0) {
 
             printf("\nMedarbejderen er fjernet fra vagten.\n");
+
+            if (opdater_tildelte_timer() == 0) {
+                printf("Vagtplanen er ændret, men medarbejdernes timer kunne ikke opdateres.\n");
+                return;
+            }
 
             information_om_vagter();
 
