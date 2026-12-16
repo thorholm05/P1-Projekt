@@ -300,6 +300,35 @@ void slet_medarbejder() {
         return;
     }
 
+    // Kontrollerer den aktuelle vagtplan inden medarbejderen slettes.
+    // Bruger vagternes ID frem for tildelteTimer, da timer kan være nulstillet.
+    FILE *vagtfil = fopen("../src/vagtplaner/vagter.txt", "r");
+
+    if (vagtfil != NULL) {
+        vagt_t v = {0};
+        int vagt_resultat;
+
+        while ((vagt_resultat = laes_vagt(vagtfil, &v)) == 1) {
+            if (v.medarbejder_id == id) {
+                fclose(vagtfil);
+                printf("Medarbejderen har stadig tildelte vagter.\n");
+                printf("Fratag medarbejderen vagterne, før vedkommende slettes.\n");
+                return;
+            }
+        }
+
+        int fejl = vagt_resultat != EOF || ferror(vagtfil);
+        fclose(vagtfil);
+
+        if (fejl) {
+            printf("Vagtplanen kunne ikke læses. Medarbejderen slettes ikke.\n");
+            return;
+        }
+    } else if (errno != ENOENT) {
+        printf("Vagtplanen kunne ikke åbnes. Medarbejderen slettes ikke.\n");
+        return;
+    }
+
     FILE *fil = fopen("../src/medarbejder.txt", "r");
 
     if (fil == NULL) {
