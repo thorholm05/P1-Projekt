@@ -17,6 +17,7 @@
     } \
 } while (0)
 
+// Sammenligner kommatal med en lille tolerance på grund af afrunding.
 static int naesten_ens(double a, double b) {
     double forskel = a - b;
     return forskel > -0.000001 && forskel < 0.000001;
@@ -34,6 +35,7 @@ static struct tm dato(int dag, int time, int minut) {
     return d;
 }
 
+// Opretter en fiktiv medarbejder med de angivne timer til testene.
 static medarbejder_t medarbejder(int id, int oenskede, int tildelte) {
     medarbejder_t m = {0};
     m.id = id;
@@ -44,6 +46,7 @@ static medarbejder_t medarbejder(int id, int oenskede, int tildelte) {
     return m;
 }
 
+// Opretter en fiktiv kokkevagt med start og slut på samme dato.
 static vagt_t vagt(int id, int dag, int start, int slut) {
     vagt_t v = {0};
     v.id = id;
@@ -53,6 +56,7 @@ static vagt_t vagt(int id, int dag, int start, int slut) {
     return v;
 }
 
+// Tester både en korrekt og en forkert arbejdsrolle.
 static int test_rolle(void) {
     medarbejder_t m = medarbejder(1, 20, 0);
     vagt_t v = vagt(1, 4, 8, 16);
@@ -62,6 +66,7 @@ static int test_rolle(void) {
     return 0;
 }
 
+// Tester grænsen på 18 år og en vagt uden minimumsalder.
 static int test_alder(void) {
     medarbejder_t m = medarbejder(1, 20, 0);
     vagt_t v = vagt(1, 4, 8, 16);
@@ -76,6 +81,7 @@ static int test_alder(void) {
     return 0;
 }
 
+// Tester overlappende, sammenhængende og adskilte vagter.
 static int test_overlap(void) {
     vagt_t a = vagt(1, 4, 8, 16);
     CHECK(overlapper(a, vagt(2, 4, 15, 20)) == 1);
@@ -84,6 +90,7 @@ static int test_overlap(void) {
     return 0;
 }
 
+// Tester grænsen for 11 timers hvile i begge tidsrækkefølger.
 static int test_hviletid(void) {
     vagt_t a = vagt(1, 4, 14, 23);
     vagt_t b = vagt(2, 5, 10, 18);
@@ -95,6 +102,7 @@ static int test_hviletid(void) {
     return 0;
 }
 
+// Tester en uge med og uden tilstrækkelig sammenhængende frihed.
 static int test_fridoegn(void) {
     medarbejder_t m = medarbejder(1, 40, 0);
     vagt_t vagter[6];
@@ -112,6 +120,8 @@ static int test_fridoegn(void) {
     return 0;
 }
 
+// Tester samlet constraint-kontrol ved en lovlig tildeling,
+// et overlap og samtidige vagter for forskellige medarbejdere.
 static int test_tildeling(void) {
     medarbejder_t m = medarbejder(1, 20, 0);
     vagt_t eksisterende = vagt(1, 4, 8, 16);
@@ -129,6 +139,8 @@ static int test_tildeling(void) {
     return 0;
 }
 
+// Tester hviletiden fra søndag til mandag med og uden historik,
+// også når samme vagt-ID bruges i begge uger.
 static int test_historisk_hviletid(void) {
     medarbejder_t m = medarbejder(1, 20, 0);
     vagt_t gammel = vagt(1, 10, 14, 23);
@@ -143,6 +155,8 @@ static int test_historisk_hviletid(void) {
     return 0;
 }
 
+// Sammenligner fairness-funktionernes resultater med kendte
+// matematiske værdier, inklusive en medarbejder med 0 ønskede timer.
 static int test_fairness(void) {
     medarbejder_t m[] = {
         medarbejder(1, 20, 15),
@@ -162,6 +176,7 @@ static int test_fairness(void) {
     return 0;
 }
 
+// Tester Greedys kandidatvalg ved ens, historiske og negative prioriteter.
 static int test_prioritering(void) {
     medarbejder_t m[] = {medarbejder(2, 20, 10), medarbejder(1, 20, 10)};
     medarbejder_t valgt = {0};
@@ -181,6 +196,8 @@ static int test_prioritering(void) {
     return 0;
 }
 
+// Tester beregning af historisk afvigelse og omkostning,
+// både når tidligere vagter findes og når historikken mangler.
 static int test_historisk_afvigelse(void) {
     medarbejder_t m[] = {medarbejder(1, 10, 12)};
     vagt_t gammel = vagt(1, 4, 8, 16);
@@ -212,6 +229,7 @@ static int laes_testlinje(const char *linje, vagt_t *v) {
     return resultat;
 }
 
+// Tester indlæsning af nyt og gammelt filformat samt ugyldige data.
 static int test_filformat(void) {
     vagt_t v = {0};
     CHECK(laes_testlinje("1 04-01-2027 08:00 04-01-2027 16:00 Kok 2 18\n", &v) == 1);
@@ -224,6 +242,8 @@ static int test_filformat(void) {
     return 0;
 }
 
+// Tester at hele timers varighed accepteres, mens brudte,
+// negative og nul timers varigheder afvises.
 static int test_varighed(void) {
     vagt_t v = {0};
     CHECK(laes_testlinje("1 04-01-2027 08:30 04-01-2027 12:30 Kok 0 0\n", &v) == 1);
@@ -233,6 +253,7 @@ static int test_varighed(void) {
     return 0;
 }
 
+// Tester beregning af ISO-uge ved overgangen til et nyt år.
 static int test_uge(void) {
     int aar, uge;
     CHECK(vagtplan_uge(dato(1, 8, 0), &aar, &uge) == 1);
@@ -252,6 +273,8 @@ static int skriv_testfil(const char *sti, const char *indhold) {
     return fclose(fil) == 0 && ok;
 }
 
+// Tester at sidste uges vagtplan indlæses, og at en fil med samme
+// ugenummer fra et andet år ikke bruges som historik.
 static int test_historikfil(void) {
     vagt_t aktuelle[] = {vagt(1, 11, 8, 16)};
     vagt_t tidligere[MAX_VAGTER];
@@ -268,6 +291,8 @@ static int test_historikfil(void) {
     return 0;
 }
 
+// Opretter isolerede testdata med to medarbejdere og tre vagter.
+// Parameteren bestemmer, om vagterne er ledige eller allerede tildelt.
 static int testdata_algoritmer(int tildelt) {
     if (!skriv_testfil("../src/medarbejder.txt",
                        "1 Anna 20 Kok 8 0 0\n2 Bo 20 Kok 16 0 0\n")) {
@@ -283,6 +308,8 @@ static int testdata_algoritmer(int tildelt) {
         "3 06-01-2027 08:00 06-01-2027 16:00 Kok 0 0\n");
 }
 
+// Kontrollerer de gemte vagter, constraints og medarbejdernes timer
+// samt at den forventede slutomkostning er 0.
 static int kontroller_algoritmer(void) {
     medarbejder_t m[MAX_MEDARBEJDER];
     vagt_t vagter[MAX_VAGTER];
@@ -301,12 +328,15 @@ static int kontroller_algoritmer(void) {
     return 0;
 }
 
+// Kører Greedy på en lille vagtplan og kontrollerer resultatet.
 static int test_greedy(void) {
     CHECK(testdata_algoritmer(0));
     CHECK(greedy_algoritme() == 1);
     return kontroller_algoritmer();
 }
 
+// Kører Local Search på en bevidst skæv vagtfordeling og
+// kontrollerer, at den forventede forbedring er opnået.
 static int test_local_search(void) {
     CHECK(testdata_algoritmer(1));
     local_search_algoritme();
@@ -314,6 +344,8 @@ static int test_local_search(void) {
     return kontroller_algoritmer();
 }
 
+// Vælger den testfunktion, hvis navn CTest sender som argument.
+// Returværdien 0 betyder bestået, mens 1 betyder fejlet.
 int main(int argc, char *argv[]) {
     const struct {
         const char *navn;

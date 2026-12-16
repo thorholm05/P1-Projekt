@@ -49,6 +49,7 @@ int laes_tal(int *tal, int min, int max) {
     } while (1);
 }
 
+// Viser hovedmenuen, indtil brugeren vælger at afslutte programmet.
 void hovedMenu(void) {
     int valg = -1;
 
@@ -83,6 +84,8 @@ void hovedMenu(void) {
     } while (valg != 0);
 }
 
+// Styrer visning, oprettelse og redigering af vagtplaner.
+// Automatisk planlægning køres kun ved det tilhørende menuvalg.
 void vagtplanMenu(void) {
     int valg = -1;
 
@@ -173,6 +176,7 @@ void vagtplanMenu(void) {
     } while (valg != 0);
 }
 
+// Samler menupunkterne til håndtering af medarbejderoplysninger.
 void medarbejderMenu(void) {
     int valg = -1;
 
@@ -221,6 +225,8 @@ void medarbejderMenu(void) {
     } while (valg != 0);
 }
 
+// Lader brugeren vælge mellem at redigere en medarbejders
+// ønskede timer og at slette en medarbejder.
 void rediger_medarbejder(void) {
     int rediger_valg;
 

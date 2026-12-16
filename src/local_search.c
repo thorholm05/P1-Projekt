@@ -19,6 +19,10 @@ static int find_medarbejder_index(medarbejder_t m_arr[],
     return -1;
 }
 
+// Forbedrer Greedys vagtplan ved at flytte én tildelt vagt ad gangen
+// mellem medarbejdere. Best Neighbor vælger den lovlige overførsel,
+// der giver den største reduktion i den samlede omkostning.
+// Stopper, når ingen enkelt vagtoverførsel giver en forbedring.
 void local_search_algoritme(void) {
     medarbejder_t m_arr[MAX_MEDARBEJDER];
     vagt_t v_arr[MAX_VAGTER];
@@ -36,6 +40,8 @@ void local_search_algoritme(void) {
     if (antal_medarbejder <= 0) {
         return;
     }
+    // Historikken bruges både til fairness og til kontrol af
+    // begrænsninger på tværs af uger.
     vagt_t tidligere_vagter[MAX_VAGTER];
     int historik_fundet;
 
@@ -84,6 +90,8 @@ void local_search_algoritme(void) {
         m_arr[index].tildelteTimer += (int)(difftime(slut, start) / 3600);
     }
 
+    // Gemmer startomkostningen, så resultatet senere kan sammenlignes
+    // med den oprindelige vagtplan fra Greedy.
     int changes_made = 0;
     int antal_forbedringer = 0;
     double global_afvigelse = historisk_omkostning(m_arr, antal_medarbejder);
@@ -98,6 +106,8 @@ void local_search_algoritme(void) {
         changes_made = 0;
         double best_so_far = global_afvigelse;
 
+        // Indeks på den bedste overførsel i denne iteration.
+        // Værdien -1 betyder, at der endnu ikke er fundet en forbedring.
         int bedste_vagt = -1;
         int bedste_medarbejder = -1;
         int tidligere_medarbejder = -1;
@@ -128,6 +138,8 @@ void local_search_algoritme(void) {
                     continue;
                 }
 
+                // Undersøger kun kandidater, som ønsker timer og må overtage vagten
+                // ifølge alle constraints i den nuværende vagtplan.
                 if (m_arr[j].oenskedeTimer > 0 &&
                     kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter,
                                  tidligere_vagter, antal_tidligere,
@@ -137,9 +149,14 @@ void local_search_algoritme(void) {
                     m_arr[gammel_medarbejder].tildelteTimer -= varighed;
                     m_arr[j].tildelteTimer += varighed;
 
+                    // Selve vagtens ID-tildeling ændres ikke under afprøvningen.
+                    // Omkostningen afhænger af timerne og den historiske afvigelse.
                     double lokal_omkostning =
                         historisk_omkostning(m_arr, antal_medarbejder);
 
+                    // Gemmer kun en kandidat, hvis omkostningen er lavere end den
+                    // hidtil bedste. Tolerancen undgår forbedringer, der alene skyldes
+                    // afrunding af kommatal.
                     if (lokal_omkostning < best_so_far - 0.00000001) {
                         best_so_far = lokal_omkostning;
                         bedste_vagt = i;
@@ -176,12 +193,14 @@ void local_search_algoritme(void) {
             printf("Omkostning: %.2f -> %.2f\n",
                    global_afvigelse, best_so_far);
 
+            // Gennemfører den valgte overførsel permanent i begge arrays.
             m_arr[tidligere_medarbejder].tildelteTimer -= bedste_varighed;
             m_arr[bedste_medarbejder].tildelteTimer += bedste_varighed;
 
             v_arr[bedste_vagt].medarbejder_id =
                 m_arr[bedste_medarbejder].id;
 
+            // Den forbedrede vagtplan bliver udgangspunkt for næste iteration.
             global_afvigelse = best_so_far;
             changes_made = 1;
             antal_forbedringer++;

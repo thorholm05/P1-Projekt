@@ -9,6 +9,8 @@ void template_ny(void);
 void fcopy (void);
 void onsker_du_at_bruge_template (void);
 
+    // Finder mandagen i den valgte uge i 2027 ved at lægge
+    // hele uger til mandag den 4. januar, som er starten på uge 1.
     struct tm forste_mandag(int uge_nr) {
         struct tm dato = {0};
 
@@ -26,6 +28,9 @@ void onsker_du_at_bruge_template (void);
         return dato;
     }
 
+// Opretter en uges faste restaurantvagter uden tildelte medarbejdere.
+// Hvis en aktuel vagtplan findes, skal den først arkiveres,
+// medmindre brugeren vælger at annullere.
 void onsker_du_at_bruge_template(void) {
         int uge_nr;
         int vagt_id = 1;
@@ -85,6 +90,8 @@ void onsker_du_at_bruge_template(void) {
             return;
         }
 
+        // Opretter ni vagter pr. dag med faste roller og tidspunkter.
+        // ID'et øges for hver vagt, og datoen flyttes én dag ad gangen.
         for (int i = 0; i < 7; i++) {
 
             strftime(dato_str, sizeof(dato_str), "%d-%m-%Y", &dato);

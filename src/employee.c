@@ -53,6 +53,8 @@ int laes_navn(char navn[50]) {
     return 0;
 }
 
+// Viser medarbejdernes oplysninger ved at læse én medarbejder
+// ad gangen fra medarbejderfilen.
 void information_om_medarbejdere(void) {
     medarbejder_t m;
 
@@ -87,6 +89,9 @@ void information_om_medarbejdere(void) {
     fclose(fil);
 }
 
+// Indlæser og validerer oplysninger om en ny medarbejder.
+// ID'et findes ud fra det største eksisterende ID, og den nye
+// medarbejder starter uden tildelte timer eller historisk afvigelse.
 void indtast_info(void) {
     medarbejder_t ny;
     medarbejder_t m;
@@ -185,6 +190,9 @@ void indtast_info(void) {
     printf("\nMedarbejderen er oprettet.\n");
 }
 
+// Ændrer de ønskede arbejdstimer for medarbejderen med det valgte ID.
+// Alle medarbejdere skrives til en midlertidig fil, men kun den
+// valgte medarbejders ønskede timer ændres.
 void rediger_information() {
     medarbejder_t m;
     int id;
@@ -288,6 +296,9 @@ void rediger_information() {
     }
 }
 
+// Sletter medarbejderen med det valgte ID, hvis vedkommende
+// ikke har vagter i den aktuelle vagtplan.
+// De øvrige medarbejdere bevares i en midlertidig fil.
 void slet_medarbejder() {
     medarbejder_t m;
     int id;
@@ -403,6 +414,9 @@ void slet_medarbejder() {
 }
 
 
+// Nulstiller alle medarbejderes tildelte timer i tekstfilen,
+// men bevarer ønskede timer og historisk afvigelse.
+// Returnerer 1 ved succes og 0 ved fejl.
 int nulstil_tildelte_timer(void) {
     medarbejder_t m;
     int resultat;

@@ -57,6 +57,9 @@ double minimax(medarbejder_t medarbejdere[],
 // den største afvigelse, som i dette tilfælde er 40.
 // Minimax bruges til at evaluere den største individuelle afvigelse.
 
+// Beregner Greedys prioritet som den aktuelle procentvise mangel
+// på timer minus sidste uges fortegnede afvigelse.
+// En negativ historisk afvigelse øger dermed prioriteten.
 double prioriterings_funktion(medarbejder_t m) {
     if (m.oenskedeTimer < 1) {
         return -1;
@@ -65,6 +68,8 @@ double prioriterings_funktion(medarbejder_t m) {
     return ((double)afvigelse / m.oenskedeTimer * 100) - m.afvigelse;
 }
 
+// Gennemgår kandidaterne og gemmer medarbejderen med den højeste
+// prioriteringsværdi gennem pointeren hoejest.
 void minimax_greedy(medarbejder_t medarbejdere[], int antal_medarbejdere, medarbejder_t* hoejest) {
     if (antal_medarbejdere <= 0) {
         return;

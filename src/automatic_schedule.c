@@ -3,6 +3,8 @@
 #include "greedy.h"
 #include "local_search.h"
 
+// Samler den automatiske vagtplanlægning i én funktion.
+// Local Search køres kun, hvis Greedy har oprettet en vagtplan uden fejl.
 void automatisk_vagtplan(void) {
 
     // Genererer den indledende vagtplan.

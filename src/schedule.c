@@ -188,6 +188,8 @@ static int laes_tid(struct tm *dato) {
            gyldig_tid(dato->tm_hour, dato->tm_min);
 }
 
+// Opretter en ledig vagt med automatisk ID, gyldige tidspunkter,
+// arbejdsrolle og alderskrav. Varigheden skal være positive hele timer.
 void opret_vagt(void) {
     vagt_t ny = {0};
     vagt_t v = {0};
@@ -1093,6 +1095,8 @@ int gem_gammel_vagtplan(void) {
     return 1;
 }
 
+// Giver brugeren mulighed for at arkivere den aktuelle vagtplan
+// eller beholde den til videre redigering.
 void onsker_du_at_gemme(void) {
     int valg = -1;
 
@@ -1135,6 +1139,9 @@ void onsker_du_at_gemme(void) {
     while (valg != 0);
 }
 
+// Indlæser og viser en arkiveret vagtplan for det valgte ugenummer.
+// Vagterne sorteres efter dato, rolle og starttid, og antallet af
+// ledige og tildelte vagter vises til sidst.
 void vis_gammel_vagtplan(void) {
     vagt_t v = {0};
     vagt_t vagter[1000];

@@ -9,6 +9,8 @@
 #include "file_handler.h"
 
 
+// Tilføjer en ny medarbejder sidst i medarbejderfilen.
+// Append-tilstand (a) bevarer de eksisterende medarbejdere.
 void opret_medarbejder(medarbejder_t ny) {
     FILE *medarbejder_file = fopen("../src/medarbejder.txt", "a");
 
@@ -29,6 +31,8 @@ void opret_medarbejder(medarbejder_t ny) {
     fclose(medarbejder_file);
 }
 
+// Tilføjer en ny vagt sidst i vagtfilen uden at overskrive de
+// øvrige vagter. Måned og år konverteres fra struct tm til kalenderformat.
 void opret_vagter(vagt_t ny) {
     FILE *vagter_file = fopen("../src/vagtplaner/vagter.txt", "a");
 
