@@ -47,6 +47,14 @@ void local_search_algoritme(void) {
         return;
     }
 
+    // Anvender kun afvigelsen fra den foregående uges vagtplan.
+    if (beregn_historisk_afvigelse(m_arr, antal_medarbejder,
+                                  tidligere_vagter, antal_tidligere,
+                                  historik_fundet) == 0) {
+        printf("Ugyldig vagtperiode i historikken.\n");
+        return;
+    }
+
     // Genberegner timerne, så de svarer til Greedys vagtplan.
     for (int i = 0; i < antal_medarbejder; i++) {
         m_arr[i].tildelteTimer = 0;
@@ -180,7 +188,7 @@ void local_search_algoritme(void) {
         }
     } while (changes_made != 0);
 
-    // Den historiske afvigelse bevares, indtil vagtplanen arkiveres.
+    // Gemmer afvigelsen fra den foregående uge sammen med de nye timer.
 
     // De opdaterede vagter indsættes i vores txt fil.
     FILE *fil = fopen("../src/vagtplaner/vagter.txt", "w");

@@ -42,6 +42,14 @@ int greedy_algoritme(void) {
         return 0;
     }
 
+    // Anvender kun afvigelsen fra den foregående uges vagtplan.
+    if (beregn_historisk_afvigelse(m_arr, antal_medarbejder,
+                                  tidligere_vagter, antal_tidligere,
+                                  historik_fundet) == 0) {
+        printf("Ugyldig vagtperiode i historikken.\n");
+        return 0;
+    }
+
     // Starter en ny vagtplan uden eksisterende tildelinger.
     for (int i = 0; i < antal_vagter; i++) {
         v_arr[i].medarbejder_id = 0;
@@ -123,7 +131,7 @@ int greedy_algoritme(void) {
         printf("Fejl ved lagring af vagter.\n");
         return 0;
     }
-    // Bevarer sidste uges historiske afvigelse.
+    // Gemmer afvigelsen fra den foregående uge.
 
     // De opdaterede medarbejdere indsættes i vores txt fil.
     FILE *m_fil = fopen("../src/medarbejder.txt", "w");

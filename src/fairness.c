@@ -126,3 +126,45 @@ double historisk_omkostning(medarbejder_t medarbejdere[],
 
     return omkostning;
 }
+
+// Beregner afvigelsen fra den foregående uges arkiverede vagter.
+// Uden historik anvendes 0. De ønskede timer antages at være uændrede.
+int beregn_historisk_afvigelse(medarbejder_t medarbejdere[],
+                              int antal_medarbejdere,
+                              vagt_t tidligere[], int antal_tidligere,
+                              int historik_fundet) {
+    for (int i = 0; i < antal_medarbejdere; i++) {
+        medarbejdere[i].afvigelse = 0;
+
+        if (historik_fundet == 0 || medarbejdere[i].oenskedeTimer <= 0) {
+            continue;
+        }
+
+        int tidligere_timer = 0;
+
+        for (int j = 0; j < antal_tidligere; j++) {
+            if (tidligere[j].medarbejder_id != medarbejdere[i].id) {
+                continue;
+            }
+
+            // Bruger kopier, da mktime kan ændre struct tm.
+            struct tm start_dato = tidligere[j].start;
+            struct tm slut_dato = tidligere[j].slut;
+            time_t start = mktime(&start_dato);
+            time_t slut = mktime(&slut_dato);
+
+            if (start == (time_t)-1 || slut == (time_t)-1 || slut <= start) {
+                return 0;
+            }
+
+            tidligere_timer += (int)(difftime(slut, start) / 3600);
+        }
+
+        // Negativ afvigelse ved for få timer og positiv ved for mange.
+        medarbejdere[i].afvigelse =
+            ((double)tidligere_timer - medarbejdere[i].oenskedeTimer)
+            / medarbejdere[i].oenskedeTimer * 100;
+    }
+
+    return 1;
+}
