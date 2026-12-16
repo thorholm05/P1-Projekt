@@ -6,7 +6,7 @@ Projektet er udviklet som en del af P1 på Softwareuddannelsen ved Aalborg Unive
 
 Projektet omhandler udviklingen af et vagtplanlægningssystem til en restaurant. Formålet er at generere vagtplaner med fokus på fairness, medarbejdernes ønskede arbejdstimer og restaurantens bemandingsbehov under en række begrænsninger.
 
-Programmet er skrevet i C17 og anvendes gennem en tekstbaseret menu. Medarbejdere og vagtplaner gemmes i tekstfiler, så oplysningerne bevares mellem kørsler.
+Programmet er skrevet i C og anvendes gennem en tekstbaseret menu i terminalen. Medarbejdere og vagtplaner gemmes i tekstfiler, så oplysningerne gemmes.
 
 ## Funktionalitet
 
