@@ -6,20 +6,26 @@
 #include "constraints.h"
 #include "fairness.h"
 
+// Opretter en indledende vagtplan ved at vælge den bedst prioriterede
+// medarbejder til hver vagt, uden at ændre tidligere valg undervejs.
+// Returnerer 1 ved succes og 0 ved fejl.
 int greedy_algoritme(void) {
+    // index angiver antallet af egnede kandidater til den aktuelle vagt.
     int index = 0;
     medarbejder_t m_arr[MAX_MEDARBEJDER];
     medarbejder_t kandidater[MAX_MEDARBEJDER];
     medarbejder_t udvalgt;
     vagt_t v_arr[MAX_VAGTER];
 
-    // Indlæser vagterne og kontrollerer historikken.
+    // Indlæser den aktuelle uges vagter i et array.
     int antal_vagter = indlaes_vagter(v_arr, MAX_VAGTER);
 
     if (antal_vagter <= 0) {
         return 0;
     }
 
+    // Sidste uges vagter bruges til kontrol af hviletid og fridøgn
+    // samt beregning af medarbejdernes historiske afvigelse.
     vagt_t tidligere_vagter[MAX_VAGTER];
     int historik_fundet;
 
@@ -31,7 +37,8 @@ int greedy_algoritme(void) {
         return 0;
     }
 
-    // Nulstiller timerne i medarbejder.txt før indlæsning.
+    // Nulstiller tildelte timer inden indlæsning, så timer fra en
+    // tidligere plan ikke tælles med i den nye vagtplan.
     if (nulstil_tildelte_timer() == 0) {
         return 0;
     }
@@ -42,7 +49,8 @@ int greedy_algoritme(void) {
         return 0;
     }
 
-    // Anvender kun afvigelsen fra den foregående uges vagtplan.
+    // Beregner den fortegnede afvigelse fra den foregående uge.
+    // Hvis sidste uges vagtplan ikke findes, sættes afvigelsen til 0.
     if (beregn_historisk_afvigelse(m_arr, antal_medarbejder,
                                   tidligere_vagter, antal_tidligere,
                                   historik_fundet) == 0) {
@@ -55,11 +63,13 @@ int greedy_algoritme(void) {
         v_arr[i].medarbejder_id = 0;
     }
 
-    // Tjek for hver medarbejder, om de kan tildeles vagten.
-    // Hvis ja, tilføjes de til et array over kandidater.
+    // Gennemgår én vagt ad gangen i den rækkefølge, de er indlæst.
+    // For hver vagt opbygges et nyt array af egnede kandidater.
     for (int i = 0; i < antal_vagter; i++) {
         index = 0;
 
+        // Medarbejderen skal ønske arbejdstimer og overholde alle
+        // constraints, herunder rolle, alder, overlap, hviletid og fridøgn.
         for (int j = 0; j < antal_medarbejder; j++) {
             if (m_arr[j].oenskedeTimer > 0 &&
                 kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter,
@@ -77,18 +87,23 @@ int greedy_algoritme(void) {
             continue;
         }
 
-        // Finder kandidaten med den højeste prioritet.
+        // Vælger kandidaten med den højeste prioriteringsværdi.
+        // Prioriteten afhænger af manglende timer og historisk afvigelse.
+        // Ved samme prioritet vælges medarbejderen med det laveste ID.
         minimax_greedy(kandidater, index, &udvalgt);
 
-        // Medarbejderens id tildeles til vagten.
+        // Gemmer den valgte medarbejders ID i vagten, så tildelingen
+        // indgår i constraint-kontrollen af de efterfølgende vagter.
         v_arr[i].medarbejder_id = udvalgt.id;
 
-        // Vi undersøger hvilken medarbejder i m_arr,
-        // der svarer til vores udvalgte medarbejder,
-        // og ændrer medarbejderens tildelteTimer.
+        // Omregner start og slut til tidspunkter, så vagtens
+        // varighed kan beregnes i sekunder med difftime().
         time_t start = mktime(&v_arr[i].start);
         time_t slut = mktime(&v_arr[i].slut);
 
+        // Finder medarbejderen i det oprindelige array ud fra ID.
+        // Timerne opdateres med det samme, så prioriteten ved næste
+        // vagttildeling afspejler den seneste tildeling.
         for (int k = 0; k < antal_medarbejder; k++) {
             if (m_arr[k].id == udvalgt.id) {
                 m_arr[k].tildelteTimer += difftime(slut, start) / 3600;
@@ -97,7 +112,7 @@ int greedy_algoritme(void) {
         }
     }
 
-    // De opdaterede vagter indsættes i vores txt fil.
+    // Gemmer den nye vagtplan i tekstfilen, når alle vagter er behandlet.
     FILE *fil = fopen("../src/vagtplaner/vagter.txt", "w");
 
     if (fil == NULL) {
@@ -105,6 +120,7 @@ int greedy_algoritme(void) {
         return 0;
     }
 
+    // Konverterer måned og år fra struct tm til almindeligt datoformat.
     for (int i = 0; i < antal_vagter; i++) {
         fprintf(fil, "%d %02d-%02d-%04d %02d:%02d "
                 "%02d-%02d-%04d %02d:%02d %s %d %d\n",
@@ -131,9 +147,9 @@ int greedy_algoritme(void) {
         printf("Fejl ved lagring af vagter.\n");
         return 0;
     }
-    // Gemmer afvigelsen fra den foregående uge.
 
-    // De opdaterede medarbejdere indsættes i vores txt fil.
+    // Gemmer medarbejdernes opdaterede timer og historiske afvigelse,
+    // så Local Search kan arbejde videre med den indledende vagtplan.
     FILE *m_fil = fopen("../src/medarbejder.txt", "w");
 
     if (m_fil == NULL) {
