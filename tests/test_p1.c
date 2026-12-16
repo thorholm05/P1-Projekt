@@ -9,7 +9,6 @@
 #include "local_search.h"
 #include "schedule.h"
 
-// Returnerer fejl til CTest, også når programmet bygges i Release.
 #define CHECK(betingelse) do { \
     if (!(betingelse)) { \
         fprintf(stderr, "Fejl på linje %d: %s\n", __LINE__, #betingelse); \
