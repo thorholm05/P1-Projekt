@@ -20,7 +20,7 @@ static int find_medarbejder_index(medarbejder_t m_arr[],
 }
 
 // Forbedrer Greedys vagtplan ved at flytte én tildelt vagt ad gangen
-// mellem medarbejdere. Best Neighbor vælger den lovlige overførsel,
+// mellem medarbejdere. Best Neighbor vælger den overførsel,
 // der giver den største reduktion i den samlede omkostning.
 // Stopper, når ingen enkelt vagtoverførsel giver en forbedring.
 void local_search_algoritme(void) {
@@ -139,7 +139,7 @@ void local_search_algoritme(void) {
                 }
 
                 // Undersøger kun kandidater, som ønsker timer og må overtage vagten
-                // ifølge alle constraints i den nuværende vagtplan.
+                // ifølge alle begrænsninger i den nuværende vagtplan.
                 if (m_arr[j].oenskedeTimer > 0 &&
                     kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter,
                                  tidligere_vagter, antal_tidligere,

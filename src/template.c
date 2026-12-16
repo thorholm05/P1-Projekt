@@ -6,7 +6,6 @@
 #include <time.h>
 
 void template_ny(void);
-void fcopy (void);
 void onsker_du_at_bruge_template (void);
 
     // Finder mandagen i den valgte uge i 2027 ved at lægge
@@ -131,27 +130,4 @@ void onsker_du_at_bruge_template(void) {
 
         printf("Vagtplan for uge %d er nu oprettet.\n", uge_nr);
     }
-
-
-
-// void fcopy(void) {
-//         FILE *original = fopen("Tempplate.txt", "r");
-//         FILE *kopi = fopen("vagter.txt", "w");
-//
-//         if (original == NULL || kopi == NULL) {
-//             printf("Fejl ved åbning af fil.\n");
-//             if (original != NULL) fclose(original);
-//             if (kopi != NULL) fclose(kopi);
-//             return;
-//         }
-//
-//         int tegn;
-//
-//         while ((tegn = fgetc(original)) != EOF) {
-//             fputc(tegn, kopi);
-//         }
-//
-//         fclose(original);
-//         fclose(kopi);
-// }
 

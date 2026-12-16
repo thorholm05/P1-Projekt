@@ -133,7 +133,7 @@ double historisk_omkostning(medarbejder_t medarbejdere[],
 }
 
 // Beregner afvigelsen fra den foregående uges arkiverede vagter.
-// Uden historik anvendes 0. De ønskede timer antages at være uændrede.
+// Uden historik anvendes 0.
 int beregn_historisk_afvigelse(medarbejder_t medarbejdere[],
                               int antal_medarbejdere,
                               vagt_t tidligere[], int antal_tidligere,

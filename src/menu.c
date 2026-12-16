@@ -44,8 +44,7 @@ int laes_tal(int *tal, int min, int max) {
             return 1;
         }
 
-        printf("Ugyldigt input. Indtast et tal mellem %d og %d: ",
-               min, max);
+        printf("Ugyldigt input! Prøv igen: ");
     } while (1);
 }
 
@@ -116,7 +115,6 @@ void vagtplanMenu(void) {
                 break;
 
             case 4:
-                // Algoritme til automatisk vagtplan
                 automatisk_vagtplan();
                 break;
 

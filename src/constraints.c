@@ -167,14 +167,14 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
             }
 
             // Vælger den senest mulige placering i den frie periode.
-            // Længere frihed kan rumme flere fridøgn.
+            // Længere fri kan rumme flere fridøgn.
             sidste_fridoegn = naeste_start - 24 * 3600;
             fundet = 1;
         } else if (fundet == 1 && naeste_start == uge_slut &&
                    difftime(uge_slut, fri_start) >= 11 * 3600 &&
                    difftime(fri_start + 11 * 3600, sidste_fridoegn) <= 7 * 24 * 3600) {
             // Et fridøgn kan begynde sidst i ugen og slutte i næste uge.
-            // Den resterende frihed skal kontrolleres, når næste uge planlægges.
+            // Den resterende fri skal kontrolleres, når næste uge planlægges.
             return 1;
         }
 
@@ -193,7 +193,7 @@ int ugentligt_fridoegn(medarbejder_t m, vagt_t v,
     return 1;
 }
 
-// Tjekker om en medarbejder må få tildelt en vagt, ved at samle alle constraints
+// Tjekker om en medarbejder må få tildelt en vagt, ved at samle alle begrænsninger
 int kan_tildeles(medarbejder_t m, vagt_t v,
                  vagt_t vagter[], int antal_vagter,
                  vagt_t tidligere[], int antal_tidligere,

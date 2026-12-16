@@ -8,7 +8,6 @@
 
 // Opretter en indledende vagtplan ved at vælge den bedst prioriterede
 // medarbejder til hver vagt, uden at ændre tidligere valg undervejs.
-// Returnerer 1 ved succes og 0 ved fejl.
 int greedy_algoritme(void) {
     // index angiver antallet af egnede kandidater til den aktuelle vagt.
     int index = 0;
@@ -25,7 +24,7 @@ int greedy_algoritme(void) {
     }
 
     // Sidste uges vagter bruges til kontrol af hviletid og fridøgn
-    // samt beregning af medarbejdernes historiske afvigelse.
+    // samt beregning af medarbejdernes afvigelse.
     vagt_t tidligere_vagter[MAX_VAGTER];
     int historik_fundet;
 
@@ -69,7 +68,7 @@ int greedy_algoritme(void) {
         index = 0;
 
         // Medarbejderen skal ønske arbejdstimer og overholde alle
-        // constraints, herunder rolle, alder, overlap, hviletid og fridøgn.
+        // begrænsninger, herunder rolle, alder, overlap, hviletid og fridøgn.
         for (int j = 0; j < antal_medarbejder; j++) {
             if (m_arr[j].oenskedeTimer > 0 &&
                 kan_tildeles(m_arr[j], v_arr[i], v_arr, antal_vagter,
@@ -88,7 +87,7 @@ int greedy_algoritme(void) {
         }
 
         // Vælger kandidaten med den højeste prioriteringsværdi.
-        // Prioriteten afhænger af manglende timer og historisk afvigelse.
+        // Prioriteten afhænger af manglende timer og afvigelse.
         // Ved samme prioritet vælges medarbejderen med det laveste ID.
         minimax_greedy(kandidater, index, &udvalgt);
 

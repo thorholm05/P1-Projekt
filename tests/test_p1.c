@@ -35,7 +35,7 @@ static struct tm dato(int dag, int time, int minut) {
     return d;
 }
 
-// Opretter en fiktiv medarbejder med de angivne timer til testene.
+// Opretter en medarbejder med de angivne timer til testene.
 static medarbejder_t medarbejder(int id, int oenskede, int tildelte) {
     medarbejder_t m = {0};
     m.id = id;
@@ -102,7 +102,7 @@ static int test_hviletid(void) {
     return 0;
 }
 
-// Tester en uge med og uden tilstrækkelig sammenhængende frihed.
+// Tester en uge med og uden sammenhængende fri.
 static int test_fridoegn(void) {
     medarbejder_t m = medarbejder(1, 40, 0);
     vagt_t vagter[6];
@@ -120,7 +120,7 @@ static int test_fridoegn(void) {
     return 0;
 }
 
-// Tester samlet constraint-kontrol ved en lovlig tildeling,
+// Tester samlet begrænsnings-kontrol ved en lovlig tildeling,
 // et overlap og samtidige vagter for forskellige medarbejdere.
 static int test_tildeling(void) {
     medarbejder_t m = medarbejder(1, 20, 0);
@@ -213,7 +213,7 @@ static int test_historisk_afvigelse(void) {
     return 0;
 }
 
-// Bruger en midlertidig fil, ikke projektets vagtplan.
+// Bruger en midlertidig fil, ikke den reelle vagtplan.
 static int laes_testlinje(const char *linje, vagt_t *v) {
     FILE *fil = tmpfile();
     if (fil == NULL) {
@@ -253,7 +253,7 @@ static int test_varighed(void) {
     return 0;
 }
 
-// Tester beregning af ISO-uge ved overgangen til et nyt år.
+// Tester beregning af uge ved overgangen til et nyt år.
 static int test_uge(void) {
     int aar, uge;
     CHECK(vagtplan_uge(dato(1, 8, 0), &aar, &uge) == 1);
@@ -263,7 +263,7 @@ static int test_uge(void) {
     return 0;
 }
 
-// Integrationstestene bruger kun deres egen mappe under CMake-buildmappen.
+//Testene bruger kun deres egen mappe under CMake-buildmappen.
 static int skriv_testfil(const char *sti, const char *indhold) {
     FILE *fil = fopen(sti, "w");
     if (fil == NULL) {
@@ -308,7 +308,7 @@ static int testdata_algoritmer(int tildelt) {
         "3 06-01-2027 08:00 06-01-2027 16:00 Kok 0 0\n");
 }
 
-// Kontrollerer de gemte vagter, constraints og medarbejdernes timer
+// Kontrollerer de gemte vagter, begrænsninger og medarbejdernes timer
 // samt at den forventede slutomkostning er 0.
 static int kontroller_algoritmer(void) {
     medarbejder_t m[MAX_MEDARBEJDER];

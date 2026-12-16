@@ -8,7 +8,7 @@
 #include "file_handler.h"
 
 // Navne gemmes som ét ord i medarbejderfilen.
-// Tillader bogstaver, danske og andre latinske accenttegn,
+// Tillader bogstaver, danske og andre tegn,
 // samt bindestreg og apostrof mellem bogstaver.
 int laes_navn(char navn[50]) {
     char linje[50];
@@ -20,6 +20,8 @@ int laes_navn(char navn[50]) {
             int sidste_bogstav = 0;
 
             for (int i = 0; linje[i] != '\0'; i++) {
+                // Bruger unsigned char, da UTF-8-bogstaver som æ, ø og å
+                // indeholder byteværdier over 127, som ellers kan blive negative.
                 unsigned char tegn = (unsigned char)linje[i];
                 unsigned char naeste = (unsigned char)linje[i + 1];
 
@@ -47,7 +49,7 @@ int laes_navn(char navn[50]) {
             }
         }
 
-        printf("Ugyldigt navn. Indtast ét navn med højst 49 bytes: ");
+        printf("Ugyldigt navn.");
     }
 
     return 0;
@@ -416,7 +418,6 @@ void slet_medarbejder() {
 
 // Nulstiller alle medarbejderes tildelte timer i tekstfilen,
 // men bevarer ønskede timer og historisk afvigelse.
-// Returnerer 1 ved succes og 0 ved fejl.
 int nulstil_tildelte_timer(void) {
     medarbejder_t m;
     int resultat;
@@ -476,7 +477,6 @@ int nulstil_tildelte_timer(void) {
     }
 
     // Beholder originalen som backup, mens den nye fil sættes på plads.
-    // Dette virker også på Windows, hvor rename ikke overskriver filer.
     FILE *backup = fopen("../src/medarbejder_backup.txt", "r");
 
     if (backup != NULL) {
@@ -495,7 +495,7 @@ int nulstil_tildelte_timer(void) {
     if (rename("../src/medarbejder.txt",
                "../src/medarbejder_backup.txt") != 0) {
         remove("../src/temp_fil.txt");
-        printf("Medarbejderfilen kunne ikke sikkerhedskopieres.\n");
+        printf("Medarbejderfilen kunne ikke kopieres.\n");
         return 0;
     }
 

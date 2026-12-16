@@ -10,7 +10,7 @@
 
 
 // Tilføjer en ny medarbejder sidst i medarbejderfilen.
-// Append-tilstand (a) bevarer de eksisterende medarbejdere.
+// (a) bevarer de eksisterende medarbejdere.
 void opret_medarbejder(medarbejder_t ny) {
     FILE *medarbejder_file = fopen("../src/medarbejder.txt", "a");
 
@@ -216,7 +216,7 @@ int indlaes_vagter(vagt_t vagter[], int max_antal) {
     return antal;
 }
 
-// Finder ISO-uge og ugeår ud fra en normaliseret struct tm.
+// Finder uge og ugeår ud fra en normaliseret struct tm.
 int vagtplan_uge(struct tm dato, int *aar, int *uge) {
     dato.tm_isdst = -1;
     if (mktime(&dato) == (time_t)-1) {
@@ -245,7 +245,7 @@ FILE *aabn_gammel_vagtplan(int uge) {
 }
 
 // Indlæser den foregående uges vagter separat fra den aktuelle plan.
-// historik_fundet = 0 betyder, at tidligere fritid ikke kan dokumenteres.
+// historik_fundet = 0 betyder, at tidligere fri-tid ikke kan dokumenteres.
 int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
                              vagt_t tidligere[], int max_antal,
                              int *historik_fundet) {
@@ -259,7 +259,7 @@ int indlaes_tidligere_vagter(vagt_t vagter[], int antal_vagter,
         return -1;
     }
 
-    // Programmet planlægger en ISO-uge ad gangen.
+    // Programmet planlægger en uge ad gangen.
     for (int i = 1; i < antal_vagter; i++) {
         int vagt_aar, vagt_uge;
         if (!vagtplan_uge(vagter[i].start, &vagt_aar, &vagt_uge) ||

@@ -931,7 +931,7 @@ void fratag_vagt(void) {
     }
 }
 
-// Gemmer vagtplanen efter det ISO-ugenummer, datoerne tilhører.
+// Gemmer vagtplanen efter det ugenummer, datoerne tilhører.
 int gem_gammel_vagtplan(void) {
     vagt_t vagter[MAX_VAGTER];
     int antal = indlaes_vagter(vagter, MAX_VAGTER);
@@ -970,7 +970,7 @@ int gem_gammel_vagtplan(void) {
         return 0;
     }
 
-    // Beregner historikken ud fra den endelige vagtplan, ikke en mellemregning.
+    // Beregner historikken ud fra den endelige vagtplan.
     medarbejder_t medarbejdere[MAX_MEDARBEJDER];
     int antal_medarbejdere = indlaes_medarbejdere(medarbejdere);
     if (antal_medarbejdere < 0) {
