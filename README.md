@@ -24,7 +24,7 @@ Programmet er skrevet i C og anvendes gennem en tekstbaseret menu i terminalen. 
 - Manuel tildeling og fratildeling af vagter. Medarbejderlisten filtreres efter rolle, og alle begrænsninger kontrolleres inden tildeling.
 - Genberegning af medarbejdernes tildelte timer efter manuel tildeling, fratildeling eller sletning af en vagt.
 - Visning af aktuelle og tidligere vagtplaner, sorteret efter dato, rolle og starttidspunkt, samt antal ledige og tildelte vagter.
-- Arkivering af den aktuelle vagtplan efter dens ISO-ugenummer, uden overskrivning af eksisterende arkiver.
+- Arkivering af den aktuelle vagtplan efter dens ugenummer, uden overskrivning af eksisterende arkiver.
 - Automatisk vagttildeling med Greedy efterfulgt af optimering med Local Search.
 
 ### Arbejdsroller og begrænsninger
@@ -141,7 +141,7 @@ Eksempel på en ledig vagt med minimumsalder 18 år:
 
 Medarbejder-ID 0 betyder, at vagten er ledig. Minimumsalder 0 betyder, at der ikke er angivet et særligt alderskrav. Ældre vagtlinjer uden minimumsalder læses med værdien 0.
 
-Ved redigering og sletning benyttes midlertidige tekstfiler. Ved arkivering beregnes medarbejdernes timer og historiske afvigelse, og vagtplanen gemmes under sit ISO-ugenummer. Arkivets datoer kontrolleres ved indlæsning af historik, da filnavnet ikke indeholder årstal.
+Ved redigering og sletning benyttes midlertidige tekstfiler. Ved arkivering beregnes medarbejdernes timer og historiske afvigelse, og vagtplanen gemmes under sit ugenummer. Arkivets datoer kontrolleres ved indlæsning af historik, da filnavnet ikke indeholder årstal.
 
 ## Validering af brugerinput
 
@@ -231,7 +231,7 @@ Integrationstestene bruger separate testfiler under buildmappens `ctest-data/`, 
 
 ## Afgrænsninger
 
-- Programmet planlægger én ISO-uge ad gangen, og templaten er fastlagt til uge 1 til 52 i 2027.
+- Programmet planlægger én uge ad gangen, og templaten er fastlagt til uge 1 til 52 i 2027.
 - Den automatiske planlægning anvender arrays med kapacitet til 50 medarbejdere og 500 vagter.
 - Arkivfilnavne indeholder kun ugenummer. Arkiver for samme ugenummer i forskellige år kan derfor ikke eksistere samtidig med det nuværende navnesystem.
 - Der er ikke garanti for, at alle vagter kan besættes, eller at den fundne vagtplan er globalt optimal.
