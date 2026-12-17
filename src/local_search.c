@@ -70,7 +70,7 @@ void local_search_algoritme(void) {
 
     printf("\n===== Local Search =====\n");
     printf("Starter optimering af vagtplanen.\n");
-    printf("Startomkostning: %.2f\n", start_omkostning);
+    printf("Startomkostning efter Greedy: %.2f\n", start_omkostning);
 
     // Fortsætter, indtil der ikke findes flere forbedringer.
     do {
@@ -247,14 +247,20 @@ void local_search_algoritme(void) {
     } else {
         printf("Ingen yderligere forbedrende vagtoverførsler fundet.\n");
     }
-    printf("Omkostning før: %.2f\n", start_omkostning);
-    printf("Omkostning efter: %.2f\n", global_afvigelse);
-    printf("Antal forbedringer: %d\n", antal_forbedringer);
+    printf("Omkostning efter Greedy: %.2f\n", start_omkostning);
+    printf("Omkostning efter Local Search: %.2f\n", global_afvigelse);
+    printf("Antal forbedrende vagtoverførsler: %d\n", antal_forbedringer);
     if (start_omkostning > 0) {
-        printf("Reduktion i omkostning: %.2f %%\n",
+        printf("Omkostningsreduktion i forhold til Greedy: %.2f %%\n",
                (start_omkostning - global_afvigelse) / start_omkostning * 100);
     } else {
-        printf("Startomkostningen er allerede 0.\n");
+        printf("Startomkostningen efter Greedy er allerede 0.\n");
+    }
+
+    if (historik_fundet) {
+        printf("Omkostningen tager højde for afvigelser i den aktuelle og foregående uge.\n");
+    } else {
+        printf("Omkostningen tager kun højde for afvigelser i den aktuelle uge, da historik mangler.\n");
     }
 
 }
