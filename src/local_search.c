@@ -19,6 +19,28 @@ static int find_medarbejder_index(medarbejder_t m_arr[],
     return -1;
 }
 
+// Beregner den gennemsnitlige relative afvigelse i den aktuelle uge.
+// Medarbejdere med 0 ønskede timer medregnes ikke.
+static double gennemsnitlig_relativ_afvigelse(medarbejder_t m_arr[],
+                                               int antal_medarbejder) {
+    double sum = 0;
+    int antal = 0;
+
+    for (int i = 0; i < antal_medarbejder; i++) {
+        if (m_arr[i].oenskedeTimer > 0) {
+            sum += relativ_afvigelse(m_arr[i]);
+            antal++;
+        }
+    }
+
+    // Returnerer -1, hvis gennemsnittet ikke kan beregnes.
+    if (antal == 0) {
+        return -1;
+    }
+
+    return sum / antal;
+}
+
 // Forbedrer Greedys vagtplan ved at flytte én tildelt vagt ad gangen
 // mellem medarbejdere. Best Neighbor vælger den overførsel,
 // der giver den største reduktion i den samlede omkostning.
@@ -67,6 +89,8 @@ void local_search_algoritme(void) {
     int antal_forbedringer = 0;
     double global_afvigelse = historisk_omkostning(m_arr, antal_medarbejder);
     double start_omkostning = global_afvigelse;
+    double start_relativ_afvigelse =
+        gennemsnitlig_relativ_afvigelse(m_arr, antal_medarbejder);
 
     printf("\n===== Local Search =====\n");
     printf("Starter optimering af vagtplanen.\n");
@@ -261,6 +285,18 @@ void local_search_algoritme(void) {
         printf("Omkostningen tager højde for afvigelser i den aktuelle og foregående uge.\n");
     } else {
         printf("Omkostningen tager kun højde for afvigelser i den aktuelle uge, da historik mangler.\n");
+    }
+
+    // Viser også den relative afvigelse for den aktuelle uge uden historik.
+    double slut_relativ_afvigelse =
+        gennemsnitlig_relativ_afvigelse(m_arr, antal_medarbejder);
+
+    printf("\nGennemsnitlig relativ afvigelse (aktuel uge):\n");
+    if (start_relativ_afvigelse >= 0 && slut_relativ_afvigelse >= 0) {
+        printf("Efter Greedy: %.2f %%\n", start_relativ_afvigelse);
+        printf("Efter Local Search: %.2f %%\n", slut_relativ_afvigelse);
+    } else {
+        printf("Kan ikke beregnes, da ingen medarbejdere ønsker timer.\n");
     }
 
 }
