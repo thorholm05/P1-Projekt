@@ -89,37 +89,68 @@ void onsker_du_at_bruge_template(void) {
             return;
         }
 
-        // Opretter ni vagter pr. dag med faste roller og tidspunkter.
+        // Opretter 18 vagter pr. dag med forskellige vagtlængder (Case 4).
         // ID'et øges for hver vagt, og datoen flyttes én dag ad gangen.
         for (int i = 0; i < 7; i++) {
 
             strftime(dato_str, sizeof(dato_str), "%d-%m-%Y", &dato);
 
-            fprintf(fil, "%d %s 12:00 %s 23:00 Kok 0\n",
+            // Kok: 6 vagter om dagen.
+            fprintf(fil, "%d %s 09:00 %s 17:00 Kok 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 12:00 %s 23:00 Kok 0\n",
+            fprintf(fil, "%d %s 11:00 %s 20:00 Kok 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 12:00 %s 23:00 Kok 0\n",
+            fprintf(fil, "%d %s 12:00 %s 23:00 Kok 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 14:00 %s 23:00 Tjener 0\n",
+            fprintf(fil, "%d %s 14:00 %s 22:00 Kok 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 14:00 %s 23:00 Tjener 0\n",
+            fprintf(fil, "%d %s 16:00 %s 23:00 Kok 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 14:00 %s 23:00 Opvasker 0\n",
+            fprintf(fil, "%d %s 17:00 %s 22:00 Kok 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 08:00 %s 12:00 Rengøring 0\n",
+            // Tjener: 6 vagter om dagen.
+            fprintf(fil, "%d %s 11:00 %s 19:00 Tjener 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 08:00 %s 12:00 Rengøring 0\n",
+            fprintf(fil, "%d %s 12:00 %s 22:00 Tjener 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
-            fprintf(fil, "%d %s 14:00 %s 23:00 Tjener 0\n",
+            fprintf(fil, "%d %s 14:00 %s 23:00 Tjener 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 15:00 %s 22:00 Tjener 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 17:00 %s 23:00 Tjener 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 18:00 %s 22:00 Tjener 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            // Opvasker: 3 vagter om dagen.
+            fprintf(fil, "%d %s 12:00 %s 20:00 Opvasker 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 15:00 %s 23:00 Opvasker 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 18:00 %s 23:00 Opvasker 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            // Rengøring: 3 vagter om dagen.
+            fprintf(fil, "%d %s 07:00 %s 11:00 Rengøring 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 08:00 %s 14:00 Rengøring 0 0\n",
+                    vagt_id++, dato_str, dato_str);
+
+            fprintf(fil, "%d %s 15:00 %s 19:00 Rengøring 0 0\n",
                     vagt_id++, dato_str, dato_str);
 
             dato.tm_mday++;
